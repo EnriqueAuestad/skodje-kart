@@ -1,4 +1,5 @@
 // Skjermen på mobil: fullskjermknapp, og sperre mot at siden forstørres (dobbelttrykk og knip).
+import { showHomeHelp } from './hjemskjerm.js';
 const ICON = {
   inn: 'M4 14V4h10 M26 4h10v10 M36 26v10H26 M14 36H4V26',   // hjørner utover: gå til fullskjerm
   ut: 'M14 4v10H4 M36 14H26V4 M26 36V26h10 M4 26h10v10',    // hjørner innover: gå ut igjen
@@ -26,26 +27,13 @@ export function addFullscreenButton() {
     b.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${current() ? ICON.ut : ICON.inn}" fill="none" stroke="currentColor" stroke-width="5"/></svg>`;
   };
   b.addEventListener('click', () => {
-    if (!canFullscreen()) showHelp();
+    if (!canFullscreen()) showHomeHelp(); // iPhone: må legges på Hjem-skjermen
     else if (current()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
     else enterFullscreen();
   });
   document.addEventListener('fullscreenchange', draw);
   document.addEventListener('webkitfullscreenchange', draw);
   draw(); document.body.append(b);
-}
-
-// Nettleseren på iPhone har ikke fullskjerm for nettsider. Der må spillet legges på Hjem-skjermen.
-function showHelp() {
-  if (document.getElementById('fs-help')) return;
-  const d = document.createElement('div');
-  d.id = 'fs-help';
-  d.innerHTML = `<div><h2>Fullskjerm på denne mobilen</h2>
-    <ol><li>Trykk på <b>Del</b> i nettleseren.</li><li>Velg <b>Legg til på Hjem-skjerm</b>.</li><li>Åpne spillet fra ikonet på Hjem-skjermen.</li></ol>
-    <p>Da vises ingen faner. Spør mobilen om romkode, skriver du den som står på PC-skjermen.</p>
-    <button type="button">Greit</button></div>`;
-  d.querySelector('button').addEventListener('click', () => d.remove());
-  document.body.append(d);
 }
 
 /** Siden skal aldri kunne forstørres. (iPhone bryr seg ikke om user-scalable=no, derfor stoppes det også her.) */

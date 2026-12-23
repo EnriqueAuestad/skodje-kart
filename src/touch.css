@@ -66,9 +66,30 @@ body.touch:has(#mute) #fs-btn { margin-left: 84px; }
 body:has(#join:not(.hidden)) #fs-btn, body.touch:has(#lobby:not(.hidden)) #fs-btn, body.touch:has(#results:not(.hidden)) #fs-btn { left: auto; margin: 0; right: max(26px, env(safe-area-inset-right)); }
 body.touch:has(#lobby:not(.hidden)) #mute, body.touch:has(#results:not(.hidden)) #mute { left: auto; margin: 0; right: calc(max(26px, env(safe-area-inset-right)) + 52px); }
 #fs-help { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(15,23,42,.75); color: #fff; }
-#fs-help > div { background: #0f172a; border: 2px solid #334155; border-radius: 18px; padding: 14px 24px; max-width: min(520px, 92vw); font-size: 16px; line-height: 1.4; }
-#fs-help h2 { margin: 0; font-size: 21px; } #fs-help ol { margin: 8px 0; padding-left: 24px; } #fs-help p { margin: 8px 0; color: #cbd5e1; font-size: 14px; }
-#fs-help button { font: inherit; font-size: 18px; color: #fff; border: 0; border-radius: 12px; background: #16a34a; padding: 10px 26px; }
+#fs-help .hs-card { display: flex; align-items: center; justify-content: center; gap: 18px; background: #0f172a; border: 2px solid #334155; border-radius: 18px; padding: 8px 18px; max-width: 96vw; max-height: 98vh; overflow: auto; box-sizing: border-box; line-height: 1.3; }
+.hs-stage { flex: none; display: grid; place-items: center; width: 300px; height: 412px; }
+.hs-ph { width: 206px; height: 404px; box-sizing: border-box; border: 7px solid #64748b; border-radius: 32px; position: relative; overflow: hidden; background: #8ecae6; color: #111827; font-size: 12px; transition: transform .8s; }
+.hs-ph div, .hs-ph svg, .hs-ph img { position: absolute; box-sizing: border-box; } .hs-ph .hs-game svg { position: static; display: block; }
+.hs-gress { inset: 215px 0 0; background: #4d9a51; } .hs-navn { left: 0; right: 0; top: 90px; text-align: center; font-size: 24px; font-weight: 700; color: #7f1d1d; }
+.hs-bar { left: 0; right: 0; bottom: 0; height: 66px; background: #f3f4f6; border-top: 1px solid #d1d5db; }
+.hs-adr { left: 12px; right: 12px; top: 6px; height: 20px; border-radius: 7px; background: #fff; font-size: 11px; line-height: 20px; text-align: center; }
+.hs-sheet { left: 0; right: 0; bottom: 0; height: 250px; background: #f3f4f6; border-radius: 16px 16px 0 0; transform: translateY(105%); transition: transform .5s; }
+.hs-tittel { left: 0; right: 0; top: 12px; text-align: center; font-size: 13px; font-weight: 700; }
+.hs-row { left: 10px; right: 10px; height: 40px; line-height: 40px; padding-left: 12px; background: #fff; border-radius: 9px; white-space: nowrap; } .hs-row.valgt { background: #fecaca; font-weight: 700; }
+.hs-add { inset: 0; background: #f3f4f6; transform: translateY(105%); transition: transform .5s; } .hs-felt { left: 12px; right: 12px; top: 78px; height: 66px; border-radius: 12px; background: #fff; }
+.hs-home { inset: 0; background: #1e3a5f; opacity: 0; transition: opacity .4s; } .hs-app { width: 36px; height: 36px; border-radius: 9px; background: #64809e; } .hs-ico { border-radius: 11px; }
+.hs-game { width: 390px; height: 192px; left: -99px; top: 99px; transform: rotate(90deg); background: #8ecae6; opacity: 0; transition: opacity .5s; }
+.hs-dot { width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: rgba(220,38,38,.3); border: 3px solid #dc2626; transition: left .6s, top .6s, opacity .3s; } .hs-dot.tap { animation: hs-tap .5s 2; }
+@keyframes hs-tap { 50% { transform: scale(.6); background: rgba(220,38,38,.75); } }
+[data-s="1"] .hs-sheet, [data-s="2"] .hs-add { transform: none; } [data-s="3"] .hs-home, [data-s="4"] .hs-game { opacity: 1; }
+[data-s="4"] .hs-ph { transform: rotate(-90deg) scale(.73); } [data-s="4"] .hs-dot { opacity: 0; }
+.hs-txt { width: 330px; min-width: 0; } #fs-help h2 { margin: 0 0 8px; font-size: 20px; } #fs-help p { margin: 6px 0; color: #cbd5e1; font-size: 14px; }
+#fs-help .hs-st { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; font: inherit; font-size: 16px; color: #fff; background: #1e293b; border: 2px solid transparent; border-radius: 12px; padding: 7px 10px; margin-bottom: 6px; }
+#fs-help .hs-st[aria-pressed="true"] { border-color: #f87171; background: #334155; } .hs-st i { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #dc2626; display: grid; place-items: center; font-style: normal; font-weight: 700; }
+#fs-help .hs-ok { font: inherit; font-size: 18px; color: #fff; border: 0; border-radius: 12px; background: #16a34a; padding: 9px 30px; }
+/* mobil på tvers: mindre telefon ved siden av stegene. Mobil på høykant: telefonen over stegene. */
+@media (max-height: 470px) { .hs-stage { zoom: .68; } #fs-help h2 { font-size: 17px; margin-bottom: 5px; } #fs-help .hs-st { font-size: 14px; padding: 4px 8px; margin-bottom: 4px; } .hs-st i { width: 22px; height: 22px; } #fs-help p { font-size: 12px; margin: 4px 0; } #fs-help .hs-ok { font-size: 15px; padding: 6px 26px; } }
+@media (max-width: 560px) { #fs-help .hs-card { flex-direction: column; gap: 4px; } .hs-stage { zoom: .56; } .hs-txt { width: 100%; } #fs-help .hs-st { font-size: 15px; padding: 5px 10px; } }
 
 /* ingen forstørring: man kan rulle i lobbyen, men ikke knipe eller dobbelttrykke for å zoome */
 body.touch:has(#lobby), body.touch:has(#lobby) * { touch-action: pan-x pan-y; }

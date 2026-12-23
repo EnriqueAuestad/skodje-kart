@@ -292,7 +292,23 @@ body.touch .lb-players { grid-template-columns: minmax(0, 420px); }
 /* forklaring på flerspiller */
 .lb-flere { display: block; margin: 0 auto 12px; font: inherit; font-size: 17px; padding: 9px 18px; border: 0; border-radius: 12px; background: #7c3aed; color: #fff; cursor: pointer; box-shadow: 0 4px 0 #4c1d95; }
 #mp-help { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(15,23,42,.8); color: #fff; }
-.mp-card { background: #0f172a; border: 2px solid #334155; border-radius: 20px; padding: 18px 28px; width: min(640px, 94vw); max-height: 94vh; overflow-y: auto; box-sizing: border-box; font-size: 17px; line-height: 1.45; }
-.mp-card h2 { margin: 0 0 6px; } .mp-card p { margin: 8px 0; color: #cbd5e1; } .mp-card ol { margin: 8px 0; padding-left: 26px; } .mp-card li { margin: 7px 0; }
-.mp-card button { display: block; margin: 12px auto 0; font: inherit; font-size: 19px; color: #fff; border: 0; border-radius: 12px; background: #16a34a; padding: 10px 30px; cursor: pointer; }
-@media (max-height: 420px) { .mp-card { font-size: 14px; padding: 10px 18px; } }
+.mp-card { background: #0f172a; border: 2px solid #334155; border-radius: 20px; padding: 16px 26px; width: min(720px, 95vw); max-height: 97vh; overflow-y: auto; box-sizing: border-box; font-size: 16px; line-height: 1.35; }
+.mp-card h2 { margin: 0 0 8px; } .mp-card p { margin: 6px 0; color: #cbd5e1; font-size: 15px; }
+.mpa-scene { display: block; width: 100%; max-height: 48vh; border-radius: 12px; background: #dbeafe; }
+.mpa-steg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0; }
+.mpa-st { font: inherit; font-size: 14px; line-height: 1.3; text-align: left; color: #fff; background: #1e293b; border: 2px solid transparent; border-radius: 12px; padding: 8px; cursor: pointer; }
+.mpa-st[aria-pressed="true"] { border-color: #a78bfa; background: #334155; }
+.mpa-st i { display: grid; place-items: center; width: 24px; height: 24px; margin-bottom: 4px; border-radius: 50%; background: #7c3aed; font-style: normal; font-weight: 700; }
+.mpa-ok { display: block; margin: 10px auto 0; font: inherit; font-size: 19px; color: #fff; border: 0; border-radius: 12px; background: #16a34a; padding: 9px 30px; cursor: pointer; }
+.mpa .v { opacity: 0; transition: opacity .5s; }
+[data-s="0"] .mpa .a0, [data-s="1"] .mpa .a1, [data-s="2"] .mpa .a2, [data-s="3"] .mpa .a3, [data-s="4"] .mpa .a4 { opacity: 1; }
+.mpa .tlf { transition: transform .8s; transform-box: fill-box; transform-origin: center; } [data-s="0"] .mpa .tlf { transform: translateY(190px); } [data-s="4"] .mpa .tlf { transform: rotate(-90deg); }
+.mpa .scan { animation: mpa-scan 1.2s ease-in-out infinite alternate; } @keyframes mpa-scan { to { transform: translateY(48px); } }
+.mpa .kjor { animation: mpa-kjor 1.6s ease-in-out infinite alternate; } @keyframes mpa-kjor { from { transform: translateX(-16px); } to { transform: translateX(16px); } }
+.mpa .trykk { transform-box: fill-box; transform-origin: center; animation: mpa-trykk .7s ease-in-out infinite alternate; } @keyframes mpa-trykk { to { transform: scale(.65); } }
+@media (prefers-reduced-motion: reduce) { .mpa .scan, .mpa .kjor, .mpa .trykk { animation: none; } }
+/* mobil: stegene som liste, ved siden av bildet på tvers og under det på høykant */
+@media (max-height: 470px), (max-width: 600px) { .mp-card { padding: 8px 16px; } .mp-card h2 { font-size: 18px; margin-bottom: 5px; } .mp-card p { font-size: 12px; margin: 4px 0; }
+  .mpa-steg { grid-template-columns: 1fr; gap: 4px; margin: 0; } .mpa-st { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 8px; } .mpa-st i { flex: none; width: 21px; height: 21px; margin: 0; } .mpa-ok { font-size: 15px; padding: 6px 26px; margin-top: 5px; } }
+@media (max-height: 470px) and (min-width: 560px) { .mpa { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; align-items: center; } .mpa-scene { max-height: none; } .mp-card { position: relative; } .mpa-ok { position: absolute; top: 6px; right: 16px; margin: 0; padding: 4px 22px; } }
+@media (max-width: 559px) { .mpa-scene { margin-bottom: 6px; } }
