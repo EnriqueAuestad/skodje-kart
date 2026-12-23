@@ -408,11 +408,12 @@ function makeHud(label, color, keysHelp, total) {
     <div class="p-wrong">Feil vei!</div>
     <div class="p-kajakk">🛶 PADLE! <span></span></div>
     <div class="p-angrip"></div>
+    <div class="p-slutt"></div>
     <div class="p-finish"><b>MÅL!</b><span class="p-ftime"></span></div>
     ${keysHelp ? `<div class="p-keys">${keysHelp}</div>` : ''}`;
   $('views').append(d);
   const q = (c) => d.querySelector(c);
-  d.el = { lap: q('.p-lap'), time: q('.p-time'), laps: q('.p-laps'), kmh: q('.p-kmh'), drift: q('.p-drift-bar'), wrong: q('.p-wrong'), kajakk: q('.p-kajakk'), padle: q('.p-kajakk span'), angrip: q('.p-angrip'), finish: q('.p-finish'), ftime: q('.p-ftime'), place: q('.p-place'),
+  d.el = { lap: q('.p-lap'), time: q('.p-time'), laps: q('.p-laps'), kmh: q('.p-kmh'), drift: q('.p-drift-bar'), wrong: q('.p-wrong'), kajakk: q('.p-kajakk'), padle: q('.p-kajakk span'), angrip: q('.p-angrip'), slutt: q('.p-slutt'), finish: q('.p-finish'), ftime: q('.p-ftime'), place: q('.p-place'),
     item: q('.p-item'), icon: q('.p-icon'), iname: q('.p-iname'), uses: q('.p-uses'), grey: q('.p-grey'), caf: q('.p-caf'), secret: q('.p-secret') };
   return d;
 }
@@ -478,6 +479,8 @@ function updateHud() {
     e.angrip.classList.toggle('show', p.angrip);
     if (p.kind === 'touch') touchCtl.setHint(p.angrip);
     e.finish.classList.toggle('show', r.finished);
+    p.hud.classList.toggle('klar', race.state === 'countdown'); // stort navn til løpet starter
+    e.slutt.textContent = race.lastCall && !r.finished && race.state === 'racing' ? `Løpet slutter om ${Math.max(1, Math.ceil(race.endTimer))}` : '';
     if (r.finished) e.ftime.textContent = fmtTime(r.finishTime);
     updateItemHud(k, e);
     if (e.place && race.state !== 'countdown') {

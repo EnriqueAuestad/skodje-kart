@@ -360,3 +360,15 @@ body.pc .lb-settings { margin: 10px 0 2px; gap: 8px 24px; }
 body.pc .lb-ch img { max-width: 58px; } body.pc .lb-status { margin-top: 2px; }
 body.pc .lb-start { margin-top: 4px; padding: 10px 44px; } body.pc .lb-foot { margin-top: 10px; }
 .p-kajakk span { text-shadow: 0 2px 0 #0369a1; }
+
+/* før start: navnet stort i hver spillers rute */
+.phud.klar .p-name, body.touch .phud.klar .p-name { top: 11%; left: 50%; transform: translateX(-50%); max-width: 92%; box-sizing: border-box; padding: 4px 30px; gap: 16px; border-radius: 26px; white-space: nowrap; font-size: clamp(30px, 9vh, 84px); font-weight: 900; text-shadow: 0 4px 0 #c2410c; }
+.phud.klar .p-name i { width: .5em; height: .5em; flex: none; } .phud.compact.klar .p-name { font-size: clamp(26px, 7vh, 64px); }
+body.touch .phud.klar .p-name { top: 17%; font-size: clamp(24px, 9vh, 60px); padding: 0 20px; }
+/* siste spiller: hvor lenge det er igjen */
+.p-slutt { position: absolute; top: 20%; left: 0; right: 0; text-align: center; font-size: 34px; font-weight: 900; color: #fde047; text-shadow: 0 3px 0 #7f1d1d, 0 5px 12px rgba(0,0,0,.5); pointer-events: none; }
+
+/* under nedtellingen: ikke noe oppå navnet */
+body:has(.phud.klar) #minimap:is(.mm-center, .mm-big) { visibility: hidden; } .phud.klar .p-item { visibility: hidden; }
+.phud.klar .p-name { overflow: hidden; text-overflow: ellipsis; }
+body.touch .phud.klar .p-speed { visibility: hidden; }

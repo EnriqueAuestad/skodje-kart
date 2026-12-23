@@ -11,10 +11,11 @@
 //   shortcut   sjanse for å ta en snarvei (0–1)
 //   itemDelay  hvor lenge de venter med å bruke gjenstander (lavere = raskere)
 //   paddle     padletak per sekund i kajakken
+//   feil       sekunder mellom hver gang de roter det til (kjører utenfor veien eller krasjer), i snitt
 export const DIFFICULTY = {
-  lett:      { navn: 'Lett',      speed: 0.82, wobble: 0.35, catchUp: 0.05, holdBack: 0.12, boosts: 0,   cornerMin: 0.55, shortcut: 0,    itemDelay: 1.5, paddle: 3.4 },
-  middels:   { navn: 'Middels',   speed: 0.97, wobble: 0.15, catchUp: 0.08, holdBack: 0.06, boosts: 0.4, cornerMin: 0.62, shortcut: 0.3,  itemDelay: 1, paddle: 4.4 },
-  vanskelig: { navn: 'Vanskelig', speed: 1.07, wobble: 0.02, catchUp: 0.2,  holdBack: 0,    boosts: 2.0, cornerMin: 0.78, shortcut: 0.95, itemDelay: 0.4, paddle: 5.4 },
+  lett:      { navn: 'Lett',      speed: 0.79, wobble: 0.6,  catchUp: 0,    holdBack: 0.18, boosts: 0,   cornerMin: 0.54, shortcut: 0,    itemDelay: 2.5, paddle: 2.9, feil: 14 },
+  middels:   { navn: 'Middels',   speed: 0.9,  wobble: 0.3,  catchUp: 0.04, holdBack: 0.1,  boosts: 0.2, cornerMin: 0.58, shortcut: 0.15, itemDelay: 1.5, paddle: 3.6, feil: 24 },
+  vanskelig: { navn: 'Vanskelig', speed: 1.02, wobble: 0.08, catchUp: 0.12, holdBack: 0.03, boosts: 1.4, cornerMin: 0.72, shortcut: 0.7,  itemDelay: 0.7, paddle: 4.8, feil: 45 },
 };
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -35,6 +36,8 @@ export class AIDriver {
     this.scChoice = new Map(); // snarvei -> runde vi bestemte oss
     this.itemWish = 0;
     this.useItem = false;
+    this.feilIn = (this.level.feil || Infinity) * (0.4 + Math.random()); // tid til neste tabbe
+    this.feil = null;
   }
 
   /** Kalles hver fysikk-steg før read(). progressGap = meter foran (+) eller bak (-) beste menneske. */
@@ -47,6 +50,16 @@ export class AIDriver {
     else if (progressGap > 120) band = -L.holdBack * clamp((progressGap - 120) / 200, 0, 1);
     k.speedScale = L.speed * this.personal * (1 + band);
     if (k.fx.grey > 0) k.speedScale *= 0.95; // metningsglidebryteren forvirrer litt
+
+    // tabber: skjener ut i veikanten en liten stund, og noen ganger ender det med en snurr
+    if (this.feil) {
+      this.feil.t -= dt;
+      if (this.feil.krasj && !k.onRoad) { k.spinOut(1); this.feil = null; }
+      else if (this.feil.t <= 0 || k.inWater || this.sc) this.feil = null;
+    } else if (!k.frozen && !k.inWater && !this.sc && k.speed > 8 && (this.feilIn -= dt) <= 0) {
+      this.feilIn = L.feil * (0.6 + Math.random() * 0.8);
+      this.feil = { t: 1.4 + Math.random(), side: Math.random() < 0.5 ? -1 : 1, krasj: Math.random() < 0.4 };
+    }
 
     // kjørt seg fast? sett tilbake på veien
     if (!k.frozen && Math.abs(k.speed) < 2 && k.fx.spin <= 0) this.stuck += dt; else this.stuck = 0;
@@ -103,6 +116,7 @@ export class AIDriver {
           lane = clamp(nl, -tr.halfWidth + 1, tr.halfWidth - 1);
         }
       }
+      if (this.feil) lane = this.feil.side * (tr.halfWidth + Math.min(3, tr.barrier - 1.2)); // ut i veikanten
       tx = p.x + -t.z * lane; tz = p.z + t.x * lane;
     }
     const fx = Math.sin(k.heading), fz = Math.cos(k.heading);

@@ -60,8 +60,12 @@ export class Race {
     // ... eller 60 sekunder etter at vinneren kom i mål (så løpet aldri henger)
     const first = this.finishOrder[0];
     const timeUp = first && this.time - this.info.get(first).finishTime > 60;
-    if ((humans.length && humans.every((k) => this.info.get(k).finished)) || timeUp) {
-      this.endTimer ??= 3;
+    const left = humans.filter((k) => !this.info.get(k).finished).length;
+    // flere spillere: når bare den siste mangler, får hen 5 sekunder på seg før vi går til pallen
+    const lastOne = humans.length > 1 && left === 1;
+    this.lastCall = lastOne;
+    if ((humans.length && left === 0) || timeUp || lastOne) {
+      this.endTimer = Math.min(this.endTimer ?? Infinity, lastOne && !timeUp ? 5 : 3);
       this.endTimer -= dt;
       if (this.endTimer <= 0) this.state = 'finished';
     }
