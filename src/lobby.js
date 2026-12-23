@@ -52,7 +52,7 @@ export class Lobby {
             </span></div>
           <div><span class="lb-lbl">Motstandere:</span>
             <span class="lb-seg" id="lb-mode">
-              <button data-practice="0">Løp mot 8 roboter</button><button data-practice="1">Øvelse (alene på banen)</button>
+              <button data-practice="0">Løp mot 8 roboter</button><button data-practice="1">Kjør uten roboter</button>
             </span></div>
         </div>
         <h2>Karakterene <small class="lb-small">klikk på en for å velge den</small></h2>
@@ -88,6 +88,7 @@ export class Lobby {
     el.querySelector('#lb-bane').innerHTML = (actions.baner?.() || []).map((b) =>
       `<button data-bane="${b.id}" title="${esc(b.beskrivelse || '')}">${esc(b.navn)}<small>${esc(b.beskrivelse || '')}</small></button>`).join('');
     el.querySelector('#lb-mode').onclick = (e) => { const p = e.target.dataset.practice; if (p) actions.setPractice(p === '1'); };
+    addEventListener('resize', () => this.fit());
     this.refresh();
   }
 
@@ -170,6 +171,16 @@ export class Lobby {
     this.el.querySelectorAll('#lb-bane button').forEach((b) => b.classList.toggle('on', b.dataset.bane === this.actions.bane?.()));
     this.el.querySelectorAll('#lb-diff button').forEach((b) => b.classList.toggle('on', b.dataset.diff === st.difficulty));
     this.el.querySelectorAll('#lb-mode button').forEach((b) => b.classList.toggle('on', (b.dataset.practice === '1') === st.practice));
+    this.fit();
+  }
+
+  /** På PC skal alt få plass uten å rulle: kortet krympes akkurat så mye som trengs. */
+  fit() {
+    if (isTouchDevice()) return;
+    const card = this.el.querySelector('.lb-card');
+    card.style.zoom = 1;
+    const h = card.offsetHeight;
+    if (h) card.style.zoom = Math.min(1, (innerHeight - 12) / h);
   }
 
   show() { this.el.classList.remove('hidden'); this.refresh(); }

@@ -349,3 +349,14 @@ body.pc:has(#lobby.hidden):has(#minimap:is(.mm-center, .mm-big)) #mute { right: 
 @keyframes tu-bar { 0%, 35% { transform: none; } 50%, 90% { transform: translateY(-110%); } 100% { transform: none; } }
 .tu-fs kbd, .tu-fsb { background: #f8fafc; color: #111; border-radius: 10px; padding: 14px 22px; font: 700 34px sans-serif; box-shadow: 0 5px 0 #94a3b8; animation: tu-trykk 3s infinite; } .tu-fsb { padding: 10px; display: grid; }
 @keyframes tu-trykk { 0%, 20%, 42%, 100% { transform: none; box-shadow: 0 5px 0 #94a3b8; } 30% { transform: translateY(5px); box-shadow: 0 0 0 #94a3b8; background: #fde047; } }
+
+/* lobbyen på PC: bred og lav, så alt synes uten å rulle (resten krympes i Lobby.fit) */
+body.pc #lobby { overflow: hidden; }
+body.pc .lb-card { width: min(1180px, 97vw); box-sizing: border-box; padding: 12px 26px 12px; }
+body.pc .lb-card h1 { font-size: 34px; margin-bottom: 6px; } body.pc .lb-card h2 { margin: 4px 0 6px; font-size: 18px; }
+body.pc .lb-top { margin-bottom: 8px; } body.pc .lb-top .lb-flere { padding: 7px 18px; }
+body.pc .lb-col { padding: 8px 16px; } body.pc .lb-hint { margin: 4px 0; } body.pc .lb-qr { width: 156px; height: 156px; }
+body.pc .lb-settings { margin: 10px 0 2px; gap: 8px 24px; }
+body.pc .lb-ch img { max-width: 58px; } body.pc .lb-status { margin-top: 2px; }
+body.pc .lb-start { margin-top: 4px; padding: 10px 44px; } body.pc .lb-foot { margin-top: 10px; }
+.p-kajakk span { text-shadow: 0 2px 0 #0369a1; }

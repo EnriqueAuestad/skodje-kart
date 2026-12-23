@@ -406,13 +406,13 @@ function makeHud(label, color, keysHelp, total) {
     <div class="p-caf">KOFFEINSJOKK!</div>
     <div class="p-secret"></div>
     <div class="p-wrong">Feil vei!</div>
-    <div class="p-kajakk">🛶 PADLE! <span>${total > 1 || SOLO ? '' : '← → '}annenhver</span></div>
+    <div class="p-kajakk">🛶 PADLE! <span></span></div>
     <div class="p-angrip"></div>
     <div class="p-finish"><b>MÅL!</b><span class="p-ftime"></span></div>
     ${keysHelp ? `<div class="p-keys">${keysHelp}</div>` : ''}`;
   $('views').append(d);
   const q = (c) => d.querySelector(c);
-  d.el = { lap: q('.p-lap'), time: q('.p-time'), laps: q('.p-laps'), kmh: q('.p-kmh'), drift: q('.p-drift-bar'), wrong: q('.p-wrong'), kajakk: q('.p-kajakk'), angrip: q('.p-angrip'), finish: q('.p-finish'), ftime: q('.p-ftime'), place: q('.p-place'),
+  d.el = { lap: q('.p-lap'), time: q('.p-time'), laps: q('.p-laps'), kmh: q('.p-kmh'), drift: q('.p-drift-bar'), wrong: q('.p-wrong'), kajakk: q('.p-kajakk'), padle: q('.p-kajakk span'), angrip: q('.p-angrip'), finish: q('.p-finish'), ftime: q('.p-ftime'), place: q('.p-place'),
     item: q('.p-item'), icon: q('.p-icon'), iname: q('.p-iname'), uses: q('.p-uses'), grey: q('.p-grey'), caf: q('.p-caf'), secret: q('.p-secret') };
   return d;
 }
@@ -444,6 +444,9 @@ function updateRaceQr() {
   if (raceQr && el._k !== raceQr.code) { el._k = raceQr.code; el.innerHTML = `<div>${raceQr.svg}</div><b>Bli med!</b><span>${raceQr.code}</span>`; }
 }
 
+/** Hvordan denne spilleren padler. */
+const padleTekst = (p) => p.kind === 'keyboard' ? ({ wasd: 'Trykk A og D annenhver gang', arrows: 'Trykk ← og → annenhver gang' }[p.input.schemeName] || 'Trykk ← og → (eller A og D) annenhver gang')
+  : p.kind === 'gamepad' ? 'Trykk LT og RT annenhver gang' : p.kind === 'phone' ? 'Trykk annenhver gang på mobilen' : 'annenhver';
 /** Teksten som blinker når man har plukket opp noe fra en boks. */
 const angripTekst = (p) => p.kind === 'keyboard' ? (p.input.schemeName === 'arrows' ? 'Klikk punktum (.)' : 'Klikk E') : p.kind === 'gamepad' ? 'Trykk X' : 'ANGRIP!';
 /** Blinker i fem sekunder etter at gjenstanden er klar, eller til den brukes. */
@@ -467,7 +470,9 @@ function updateHud() {
     // kajakk: vis padlebeskjeden de første sekundene i vannet
     if (k.inWater) k.waterT = (k.waterT || 0) + 1 / 60; else k.waterT = 0;
     if (p.kind === 'touch') touchCtl.setKayak(k.inWater && !r.finished, true); // to store padleknapper
-    e.kajakk.classList.toggle('show', k.inWater && k.waterT < 4 && race.state !== 'countdown');
+    if (k.inWater) e.padle.textContent = padleTekst(p);
+    // vises de første sekundene, og så lenge man ikke har kommet i gang
+    e.kajakk.classList.toggle('show', k.inWater && !r.finished && (k.waterT < 4 || k.speed < 3) && race.state !== 'countdown');
     p.angrip = angripHint(k, r);
     if (p.angrip) e.angrip.textContent = angripTekst(p);
     e.angrip.classList.toggle('show', p.angrip);

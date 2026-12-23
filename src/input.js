@@ -23,11 +23,14 @@ export const KEY_SCHEMES = {
 };
 
 const pressed = new Set();
+// hvert tastetrykk i rekkefølge, så korte trykk (padletak) ikke går tapt når bildet henger litt
+const taps = []; let tapNr = 0;
 const PREVENT = new Set(['Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Slash', 'Period']);
 addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
   if (PREVENT.has(e.code)) e.preventDefault();
   pressed.add(e.code);
+  if (!e.repeat) { taps.push({ code: e.code, nr: ++tapNr }); if (taps.length > 32) taps.shift(); }
 });
 addEventListener('keyup', (e) => pressed.delete(e.code));
 addEventListener('blur', () => pressed.clear());
@@ -36,14 +39,14 @@ const any = (codes) => codes.some((c) => pressed.has(c));
 export const settings = { autoGas: true };
 
 export class KeyboardInput {
-  constructor(scheme = 'solo') { this.kind = 'keyboard'; this.setScheme(scheme); this.prevL = false; this.prevR = false; }
+  constructor(scheme = 'solo') { this.kind = 'keyboard'; this.setScheme(scheme); this.seen = tapNr; this.strokes = []; }
   setScheme(name) { this.schemeName = name; this.k = KEY_SCHEMES[name]; }
   read() {
     const k = this.k;
-    // padling: hvert nytt trykk på venstre/høyre er ett tak
-    const L = any(k.left), R = any(k.right);
-    const pl = L && !this.prevL, pr = R && !this.prevR;
-    this.prevL = L; this.prevR = R;
+    // padling: hvert nytt trykk på venstre/høyre er ett tak (ett tak per fysikk-steg)
+    for (const t of taps) if (t.nr > this.seen) { this.seen = t.nr; if (k.left.includes(t.code)) this.strokes.push('L'); else if (k.right.includes(t.code)) this.strokes.push('R'); }
+    if (this.strokes.length > 4) this.strokes.splice(0, this.strokes.length - 4);
+    const s = this.strokes.shift(), pl = s === 'L', pr = s === 'R';
     return {
       pl, pr,
       steer: (any(k.right) ? 1 : 0) - (any(k.left) ? 1 : 0),
