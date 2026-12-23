@@ -27,7 +27,7 @@
     <div id="countdown"></div>
     <div id="help" class="hidden">
       <b>Taster</b> ←/→ eller A/D: styr · <b>Mellomrom</b>: drift · <b>E</b>: gjenstand · ↓/S: rygg ·
-      <b>R</b>: tilbake på veien · <b>Esc</b>: lobby · <b>G</b>: automatisk gass (<span id="autogas">på</span>) · <b>P</b>: justeringspanel · <b>M</b>: lyd · <b>F</b>: fullskjerm
+      <b>R</b>: tilbake på veien · <b>Esc</b>: lobby · <b>G</b>: automatisk gass (<span id="autogas">på</span>) · <b>P</b>: pause · <b>M</b>: lyd · <b>F</b>: fullskjerm
     </div>
   </div>
 
@@ -36,7 +36,8 @@
   <div id="ceremony-cap" class="hidden"></div>
   <div id="reward" class="hidden"></div>
   <div id="tutorial" class="hidden"></div>
-  <div id="pause-pc" class="hidden"><b>Pause</b><span>Trykk «Fortsett» på mobilen, eller Esc for lobbyen</span></div>
+  <div id="pause-pc" class="hidden"><b>Pause</b><button id="pc-fortsett" type="button">Fortsett</button><button id="pc-lobby" type="button">Til lobbyen</button><span>P: fortsett · Esc: lobbyen</span></div>
+  <button id="pause-btn" type="button" title="Pause (P)" aria-label="Pause"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 6v28M27 6v28" stroke="currentColor" stroke-width="8"/></svg></button>
   <button id="mute" title="Lyd av/på (M)">🔊</button>
 
   <div id="credits">Kart © OpenStreetMap-bidragsytere · Høyder © Kartverket</div>

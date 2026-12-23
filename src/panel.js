@@ -12,7 +12,7 @@ export function buildPanel(el) {
       <div class="buttons">
         <button id="p-copy">Kopier tall</button>
         <button id="p-reset" class="ghost">Tilbakestill</button>
-        <button id="p-close" class="ghost">Lukk (P)</button>
+        <button id="p-close" class="ghost">Lukk (J)</button>
       </div>
       <div class="toast" id="p-toast"></div>`;
     for (const [group, items] of Object.entries(tuningFile)) {

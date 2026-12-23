@@ -344,6 +344,15 @@ function startPressed(ask = false) {
   else if (results.shown) toLobby();
 }
 
+// pause på PC: knappen øverst eller P. Bare mens løpet pågår (ikke på pallen eller i resultatlista)
+function pausePc() {
+  if (mode !== 'race' || ceremony.active || results.shown) return;
+  setPaused(!paused);
+}
+for (const [id, fn] of [['pause-btn', pausePc], ['pc-fortsett', () => setPaused(false)], ['pc-lobby', () => toLobby()]]) {
+  $(id).onclick = (e) => { e.currentTarget.blur(); fn(); }; // (blur: ellers trykker Mellomrom på knappen)
+}
+
 // ---------------- taster ----------------
 const panel = buildPanel($('panel'));
 // F = fullskjerm av/på
@@ -357,7 +366,8 @@ onKeyAction((code) => {
   if (tutorial.key(code)) return;
   if (!$('reward').classList.contains('hidden') && (code === 'Enter' || code === 'Escape')) { $('reward').classList.add('hidden'); return; }
   if (code === 'KeyM') { setMuted(!isMuted()); updateMuteBtn(); }
-  if (code === 'KeyP') panel.toggle();
+  if (code === 'KeyP') pausePc();
+  if (code === 'KeyJ') panel.toggle(); // justeringspanelet (for testing)
   if (code === 'Enter' || code === 'NumpadEnter') startPressed(true);
   if (code === 'Escape' && mode === 'race') toLobby();
   if (code === 'KeyG') { settings.autoGas = !settings.autoGas; $('autogas').textContent = settings.autoGas ? 'på' : 'av'; }

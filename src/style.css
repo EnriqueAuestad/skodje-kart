@@ -372,3 +372,12 @@ body.touch .phud.klar .p-name { top: 17%; font-size: clamp(24px, 9vh, 60px); pad
 body:has(.phud.klar) #minimap:is(.mm-center, .mm-big) { visibility: hidden; } .phud.klar .p-item { visibility: hidden; }
 .phud.klar .p-name { overflow: hidden; text-overflow: ellipsis; }
 body.touch .phud.klar .p-speed { visibility: hidden; }
+
+/* pause på PC: knapp ved siden av fullskjerm, bare mens løpet pågår */
+#pause-btn { display: none; position: fixed; top: 14px; right: 350px; z-index: 20; width: 34px; height: 32px; padding: 6px; border: 0; border-radius: 10px; background: rgba(15,23,42,.6); color: #fff; cursor: pointer; }
+#pause-btn svg { width: 100%; height: 100%; display: block; }
+body.pc:has(#lobby.hidden) #pause-btn { display: block; }
+body.pc:has(#minimap:is(.mm-center, .mm-big)) #pause-btn { right: 114px; }
+body.pc:has(#views.hidden) #pause-btn, body.pc:has(#results:not(.hidden)) #pause-btn { display: none; }
+#pause-pc button { pointer-events: auto; font: inherit; font-size: 24px; min-width: 240px; padding: 12px 30px; border: 0; border-radius: 14px; color: #fff; background: #475569; cursor: pointer; }
+#pause-pc #pc-fortsett { background: #16a34a; margin-top: 10px; }
