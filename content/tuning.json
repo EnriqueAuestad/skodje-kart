@@ -188,7 +188,7 @@
    "min": 5,
    "max": 30,
    "steg": 0.5,
-   "forklaring": "Høyeste fart i kajakken (meter per sekund)"
+   "forklaring": "Høyeste fart i kanoen (meter per sekund)"
   },
   "tak_fart": {
    "verdi": 3.2,
@@ -209,14 +209,14 @@
    "min": 0.1,
    "max": 2,
    "steg": 0.05,
-   "forklaring": "Hvor fort kajakken mister fart når man slutter å padle"
+   "forklaring": "Hvor fort kanoen mister fart når man slutter å padle"
   },
   "tak_sving": {
    "verdi": 0.85,
    "min": 0,
    "max": 3,
    "steg": 0.05,
-   "forklaring": "Hvor mye kajakken snur for hvert tak (høyre tak snur mot venstre)"
+   "forklaring": "Hvor mye kanoen snur for hvert tak (høyre tak snur mot venstre)"
   },
   "svingdemping": {
    "verdi": 3.5,

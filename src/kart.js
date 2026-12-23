@@ -1,7 +1,7 @@
 // Bilen: utseende (tegneserie-kart med sjåfør) og kjørefysikk.
 // Alle tall som påvirker kjørefølelsen hentes fra T (content/tuning.json).
-// På vannetapper (bane 2) hopper sjåføren over i en kajakk og padler: venstre og høyre tak annenhver gang.
-// Et tak på høyre side svinger kajakken mot venstre, og omvendt.
+// På vannetapper (bane 2) hopper sjåføren over i en kano og padler: venstre og høyre tak annenhver gang.
+// Et tak på høyre side svinger kanoen mot venstre, og omvendt.
 import * as THREE from 'three';
 import { makeDriver } from './driver.js';
 import { SKY_EDGE } from './track.js';
@@ -11,8 +11,9 @@ const toon = (color) => new THREE.MeshToonMaterial({ color });
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const approach = (cur, target, rate, dt) => cur + (target - cur) * (1 - Math.exp(-rate * dt));
 const SEA = 0.3;          // havflaten (samme som Track.SEA)
-const SWAP_TIME = 0.55;   // hoppet mellom bil og kajakk (sekunder)
-// standardtall for kajakken hvis tuning.json mangler dem
+const SWAP_TIME = 0.55;   // hoppet mellom bil og kano (sekunder)
+const UP = new THREE.Vector3(0, 1, 0), ARM_A = new THREE.Vector3(), ARM_B = new THREE.Vector3();
+// standardtall for kanoen hvis tuning.json mangler dem
 const KAYAK = { toppfart: 15, tak_fart: 3.2, samme_side: 0.7, vannmotstand: 0.6, tak_sving: 0.85, svingdemping: 3.5, min_takt: 0.11 };
 
 export class Kart {
@@ -37,14 +38,17 @@ export class Kart {
     this.fx = { spin: 0, shake: 0, slick: 0, immune: 0, glow: 0, caffeine: 0, grey: 0 };
     this.spinAngle = 0;
     this.character = character;
-    // kajakk
+    // kano
     this.inWater = false;
-    this.swapT = 0;          // tid igjen av hoppet mellom bil og kajakk
-    this.yawVel = 0;         // hvor fort kajakken snur (rad/s)
+    this.swapT = 0;          // tid igjen av hoppet mellom bil og kano
+    this.yawVel = 0;         // hvor fort kanoen snur (rad/s)
     this.lastStroke = '';    // 'L' eller 'R'
     this.strokeCd = 0;
     this.paddleAnim = 0;     // -1 venstre tak, 1 høyre tak
-    this.leftovers = [];     // parkert bil / kajakk som blir liggende igjen en stund
+    this.paddleTo = 1;       // siden åra skal være på: -1 venstre, 1 høyre
+    this.paddleSide = 1;     // siden den er på nå (glir over når man bytter)
+    this.strokeT = 1;        // 0 = taket starter, 1 = ferdig
+    this.leftovers = [];     // parkert bil / kano som blir liggende igjen en stund
 
     this.mesh = this.#buildMesh(color, character);
     this.glider = this.#buildGlider(color); this.mesh.add(this.glider);
@@ -55,7 +59,7 @@ export class Kart {
       const d = this.driver.userData;
       bakeGroup(d.head);
       bakeGroup(d.throwArm, [d.clay]);
-      bakeGroup(this.driver, [d.head, d.torso, d.throwArm]);
+      bakeGroup(this.driver, [d.head, d.torso, d.throwArm, d.arm]);
       bakeGroup(this.car, this.wheels);
       bakeGroup(this.paddle);
       bakeGroup(this.kayak, [this.paddle]);
@@ -76,7 +80,7 @@ export class Kart {
     // satt tilbake oppe i lufta (skybanen): på skyen; i paraglider-delen starter flyturen på nytt
     if (track.air?.[i]) this.pos.y = Math.max(this.pos.y, track.airY[i]);
     this.gliding = false; this.lifted = false;
-    // satt tilbake i vannet (f.eks. kjørt seg fast): fortsett i kajakk uten hopp
+    // satt tilbake i vannet (f.eks. kjørt seg fast): fortsett i kano uten hopp
     const wet = this.#wet(track, i);
     if (wet !== this.inWater) this.#setWater(wet, false);
     this.yawVel = 0;
@@ -87,15 +91,16 @@ export class Kart {
     return !!track.water?.[i] && track.heightAt(this.pos.x, this.pos.z) < SEA - 0.05;
   }
 
-  /** Bytt mellom bil og kajakk. jump = med hopp og «parkert» bil/kajakk igjen. */
+  /** Bytt mellom bil og kano. jump = med hopp og «parkert» bil/kano igjen. */
   #setWater(on, jump = true) {
     this.inWater = on;
     this.drifting = false; this.driftTime = 0;
     this.car.visible = !on; this.kayak.visible = on;
+    if (!on) this.#hideCanoeArms();
     this.lastStroke = ''; this.yawVel = 0;
     if (!jump) { this.swapT = 0; return; }
     this.swapT = SWAP_TIME;
-    // det man forlater blir liggende igjen litt (bilen ved stranda, kajakken ved land)
+    // det man forlater blir liggende igjen litt (bilen ved stranda, kanoen ved land)
     const scene = this.mesh.parent;
     if (scene) {
       const left = (on ? this.car : this.kayak).clone(true);
@@ -114,7 +119,12 @@ export class Kart {
     this.onWater?.(on);
   }
 
-  /** Fjern parkerte biler/kajakker (nytt løp). */
+  #hideCanoeArms() {
+    for (const a of this.canoeArms) a.m.visible = a.hand.visible = false;
+    const d = this.driver.userData; if (d.arm) d.arm.visible = true; if (d.throwArm) d.throwArm.visible = true;
+  }
+
+  /** Fjern parkerte biler/kanoer (nytt løp). */
   clearLeftovers() {
     for (const l of this.leftovers) l.obj.parent?.remove(l.obj);
     this.leftovers = [];
@@ -362,8 +372,8 @@ export class Kart {
   }
 
   /**
-   * Kajakk: input.pl / input.pr = nytt tak på venstre / høyre side (ett fysikk-steg).
-   * Annenhver side gir mest fart. Tak på høyre side snur kajakken mot venstre, og omvendt.
+   * Kano: input.pl / input.pr = nytt tak på venstre / høyre side (ett fysikk-steg).
+   * Annenhver side gir mest fart. Tak på høyre side snur kanoen mot venstre, og omvendt.
    */
   #paddle(dt, input, track, T, fwd, side) {
     const K = { ...KAYAK, ...(T.kajakk || {}) };
@@ -382,7 +392,7 @@ export class Kart {
       const top = K.toppfart * this.speedScale;
       fwd += K.tak_fart * (alternate ? 1 : K.samme_side) * clamp(1 - fwd / top, 0, 1);
       this.yawVel += (sideS === 'L' ? -1 : 1) * K.tak_sving; // venstre tak: svinger til høyre
-      this.lastStroke = sideS; this.strokeCd = K.min_takt; this.paddleAnim = sideS === 'L' ? -1 : 1;
+      this.lastStroke = sideS; this.strokeCd = K.min_takt; this.paddleAnim = this.paddleTo = sideS === 'L' ? -1 : 1; this.strokeT = 0;
       this.onStroke?.(sideS);
     }
     if (this.fx.spin > 0) fwd *= Math.exp(-2.2 * dt);
@@ -424,9 +434,10 @@ export class Kart {
     root.add(shadow);
 
     const paint = toon(color), dark = toon(0x1f2937), metal = toon(0xcbd5e1);
-    // bildelene i egen gruppe, så de kan skjules når sjåføren sitter i kajakken
+    // bildelene i egen gruppe, så de kan skjules når sjåføren sitter i kanoen
     const car = new THREE.Group(); body.add(car); this.car = car;
     this.kayak = this.#buildKayak(color); body.add(this.kayak);
+    this.#buildCanoeArms(character);
     {
     const body = car; // (alt under her er bilen)
     const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 2.4), paint);
@@ -466,7 +477,7 @@ export class Kart {
     // sjåfør
     const driver = makeDriver(character);
     driver.position.set(0, 0.7, -0.3);
-    this.body.add(driver); this.driver = driver; // sjåføren hører ikke til bilen (hopper over i kajakken)
+    this.body.add(driver); this.driver = driver; // sjåføren hører ikke til bilen (hopper over i kanoen)
 
     // driftgnister (to små lysende kuler ved bakhjulene)
     this.sparks = [-1, 1].map((s) => {
@@ -478,26 +489,88 @@ export class Kart {
     return root;
   }
 
-  /** Kajakk i bilens farge, med åre. */
+  /** Åpen kano med spisse, løftede stevner, og en åre med ett blad. (+x = venstre side) */
   #buildKayak(color) {
     const g = new THREE.Group(); g.visible = false;
-    const hullGeo = new THREE.SphereGeometry(1, 18, 10);
-    const hull = new THREE.Mesh(hullGeo, toon(color)); hull.scale.set(0.62, 0.3, 2.5); hull.position.y = 0.12; g.add(hull);
-    const deck = new THREE.Mesh(hullGeo, toon(0xf8fafc)); deck.scale.set(0.5, 0.16, 2.2); deck.position.y = 0.26; g.add(deck);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.07, 6, 18), toon(0x1f2937));
-    rim.rotation.x = Math.PI / 2; rim.scale.set(1, 1.35, 1); rim.position.set(0, 0.38, -0.25); g.add(rim);
-    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.4, 16), toon(0x111827));
-    hole.rotation.x = -Math.PI / 2; hole.scale.set(1, 1.35, 1); hole.position.set(0, 0.36, -0.25); g.add(hole);
-    // åre: skaft på tvers med blad i hver ende
-    const paddle = new THREE.Group(); paddle.position.set(0, 0.95, 0.15); g.add(paddle);
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.6, 6), toon(0x1f2937));
-    shaft.rotation.z = Math.PI / 2; paddle.add(shaft);
+    const L = 2.6, W = 0.66;
+    const wide = (u) => W * Math.pow(Math.max(0, 1 - Math.abs(u) ** 2.4), 0.75) + 0.02;
+    const edge = (u) => 0.42 + 0.34 * Math.abs(u) ** 3;            // ripa løfter seg mot stevnene
+    // skrog: fra ripe til ripe under båten. inner = innsiden (bunnen ligger over vannet, så det ikke synes i båten)
+    const shell = (inner) => {
+      const N = 28, M = 12, P = [], I = [];
+      for (let i = 0; i <= N; i++) {
+        const u = -1 + (2 * i) / N, w = wide(u) - (inner ? 0.03 : 0), top = edge(u);
+        const bottom = inner ? 0.14 + 0.3 * u ** 4 : -0.12 + 0.3 * u ** 4;
+        for (let j = 0; j <= M; j++) {
+          const v = (j / M) * Math.PI;
+          P.push(Math.max(0, w) * Math.cos(v), top - (top - bottom) * Math.pow(Math.sin(v), 0.6), u * L);
+        }
+      }
+      for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
+        const q = i * (M + 1) + j, r = q + M + 1;
+        I.push(q, r, q + 1, r, r + 1, q + 1);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setIndex(I); geo.computeVertexNormals();
+      return geo;
+    };
+    const both = (c) => new THREE.MeshToonMaterial({ color: c, side: THREE.DoubleSide });
+    g.add(new THREE.Mesh(shell(false), both(color)), new THREE.Mesh(shell(true), both(0xd6a562)));
+    const wood = toon(0x7c4a1e);
     for (const s of [-1, 1]) {
-      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.55), toon(0xfacc15));
-      blade.position.set(s * 1.3, 0, 0); blade.rotation.x = s * 0.4; paddle.add(blade);
+      const pts = Array.from({ length: 21 }, (_, i) => { const u = -1 + i / 10; return new THREE.Vector3(s * wide(u), edge(u), u * L); });
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.045, 6), wood));
     }
+    // tverrbord og sete
+    for (const [z, d, y] of [[1.25, 0.12, 0.42], [-1.45, 0.12, 0.42], [-0.3, 0.42, 0.3]]) {
+      const t = new THREE.Mesh(new THREE.BoxGeometry(wide(z / L) * 2, 0.06, d), wood); t.position.set(0, y, z); g.add(t);
+    }
+    // åre: håndtak øverst, blad nederst. Dreier om den øverste hånden.
+    const paddle = new THREE.Group(); g.add(paddle);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.15, 6), wood); shaft.position.y = -0.5; paddle.add(shaft);
+    const grip = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.08, 0.08), wood); grip.position.y = 0.08; paddle.add(grip);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.62, 0.05), toon(0xfacc15)); blade.position.y = -1.32; paddle.add(blade);
     this.paddle = paddle;
     return g;
+  }
+
+  /** Armene i kanoen: går fra skuldrene til åra, uansett hvor den er. */
+  #buildCanoeArms(character) {
+    const sleeve = toon(character?.genser || '#2563eb'), skin = toon(character?.hud || '#f6d2b8');
+    this.canoeArms = [1, -1].map((side) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 1, 8), sleeve);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), skin);
+      m.visible = hand.visible = false; this.body.add(m, hand);
+      return { m, hand, side };
+    });
+  }
+
+  /** Åra står på siden man padler: bladet settes i foran, trekkes bakover og løftes frem igjen. */
+  #paddlePose(dt) {
+    this.strokeT = Math.min(1, this.strokeT + dt / 0.42);
+    this.paddleSide = approach(this.paddleSide, this.paddleTo, 16, dt);
+    const p = this.strokeT, s = this.paddleSide, over = 1 - Math.min(1, Math.abs(s));
+    const pull = clamp(p / 0.6, 0, 1), back = clamp((p - 0.6) / 0.4, 0, 1);
+    const swing = p < 0.6 ? -0.7 + 1.35 * pull : 0.65 - 1.0 * back;
+    const lift = 0.3 * back + 0.45 * over;
+    this.paddle.position.set(-s * 0.5, 1.08 + lift, 0.4 - 0.2 * pull * (1 - back));
+    this.paddle.rotation.set(swing, 0, -s * 0.32);
+    // armene
+    const show = this.inWater && this.swapT <= 0;
+    const d = this.driver.userData;
+    if (d.arm) d.arm.visible = !show;
+    if (d.throwArm) d.throwArm.visible = !show;
+    this.paddle.updateMatrix();
+    for (const a of this.canoeArms) {
+      a.m.visible = a.hand.visible = show; if (!show) continue;
+      // hånden på padlesiden holder nede på skaftet, den andre øverst
+      const low = a.side === (s > 0 ? -1 : 1);
+      const from = ARM_A.set(a.side * 0.27, 0.8, -0.2), to = ARM_B.set(0, low ? -0.55 : 0.08, 0).applyMatrix4(this.paddle.matrix);
+      a.hand.position.copy(to);
+      a.m.position.copy(from).add(to).multiplyScalar(0.5);
+      const v = to.sub(from), len = v.length();
+      a.m.scale.y = len; a.m.quaternion.setFromUnitVectors(UP, v.divideScalar(len));
+    }
   }
 
   #animate(dt, track) {
@@ -509,7 +582,7 @@ export class Kart {
       this.glider.visible = this.gliding;
       if (this.gliding) { const t = performance.now() / 1000; this.glider.rotation.z = (this.glideBank || 0) + Math.sin(t * 1.3) * 0.04; }
     }
-    // hoppet mellom bil og kajakk: sjåføren flyr i en bue
+    // hoppet mellom bil og kano: sjåføren flyr i en bue
     const jump = this.swapT > 0 ? Math.sin(Math.PI * (1 - this.swapT / SWAP_TIME)) * 2.4 : 0;
     this.driver.position.y = (this.inWater ? 0.1 : 0.7) + jump;
     this.driver.position.z = this.inWater ? -0.25 : -0.3;
@@ -520,10 +593,8 @@ export class Kart {
       m.position.y = this.pos.y + Math.sin(t * 2.6 + this.pos.x * 0.3) * 0.05;
       this.body.rotation.y = this.fx.spin > 0 ? this.spinAngle : approach(this.body.rotation.y % (Math.PI * 2), 0, 8, dt);
       this.body.position.set(0, 0, 0); this.body.rotation.z = 0;
-      // åra: vipper ned på den siden man tar tak, så tilbake
       this.paddleAnim = approach(this.paddleAnim, 0, 5, dt);
-      this.paddle.rotation.z = this.paddleAnim * 0.55;
-      this.paddle.rotation.y = this.paddleAnim * 0.35;
+      this.#paddlePose(dt);
       for (const s of this.sparks) s.visible = false;
       this.flame.visible = false; this.driftLevel = 0;
       if (this.driver.userData.lean) this.driver.userData.lean(-this.paddleAnim * 0.5);

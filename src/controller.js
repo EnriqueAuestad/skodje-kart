@@ -107,7 +107,7 @@ function setKayak(on) {
   inKayak = on;
   $('kayak').classList.toggle('hidden', !on);
   controls.setKayak(on);
-  if (on) { navigator.vibrate?.([40, 40, 40]); toast('🛶 Kajakk! Padle annenhver gang', 2200); }
+  if (on) { navigator.vibrate?.([40, 40, 40]); toast('🛶 Kano! Padle annenhver gang', 2200); }
 }
 for (const [id, key] of [['pad-l', 'pl'], ['pad-r', 'pr']]) {
   const el = $(id);

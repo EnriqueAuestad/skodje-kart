@@ -32,6 +32,7 @@ export function makeDriver(character) {
   torso.position.y = 0.55; g.add(torso);
   const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.6, 8), toon(c.genser));
   arm.position.set(0.32, 0.65, 0.3); arm.rotation.x = 1.1; arm.rotation.z = -0.2; g.add(arm);
+  g.userData.arm = arm; // (skjules i kanoen, der armene følger åra)
   // kastearmen dreier om skulderen, så den kan løftes og kaste leire
   const throwArm = new THREE.Group(); throwArm.position.set(-0.26, 0.52, 0.04); throwArm.rotation.set(1.1, 0, 0.2); g.add(throwArm);
   const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.6, 8), toon(c.genser)); sleeve.position.y = 0.3; throwArm.add(sleeve);
