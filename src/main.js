@@ -75,13 +75,14 @@ let mode = 'lobby'; // 'lobby' | 'race'
 let paused = false;  // hele løpet står stille (pausetegnet)
 let touchCtl = null, pauseMusic = false;
 let race = null;
+let raceQr = null, tutorialRef = null; // QR-koden for rommet, når den er klar
 let locals = [];    // [{ id, kind: 'keyboard'|'gamepad', input }]
 let localSeq = 0;
 
 const host = new Host({
   onStatus: (what, info) => lobby.setStatus(what, info),
-  onJoin: (slot, input) => { input.T = T; lobby.refresh(); },
-  onLeave: () => lobby.refresh(),
+  onJoin: (slot, input) => { input.T = T; lobby.refresh(); updateRaceQr(); },
+  onLeave: () => { lobby.refresh(); updateRaceQr(); },
   onStart: () => startPressed(),
   onChar: (slot, d) => { if (mode === 'lobby') changeChar('phone' + slot, d); },
   onPause: (on) => { if (mode === 'race') setPaused(on); },
@@ -169,6 +170,8 @@ const lobby = new Lobby($('lobby'), roster, {
   },
   settings: () => gameSettings,
   help: () => tutorial.show(),
+  fullscreen: () => toggleFullscreen(),
+  onQr: (svg, code) => { raceQr = { svg, code }; updateRaceQr(); tutorialRef?.refresh(); },
   secrets: () => (!secretsRef ? { count: 0, total: 0 } : { count: secretsRef.count, total: secretsRef.total, all: secretsRef.allFound }),
   showReward: () => showReward(),
   resetSecrets: () => { if (confirm('Vil du gjemme alle funnene igjen?')) { secrets.reset(); lobby.refresh(); } },
@@ -199,7 +202,7 @@ function showReward() {
   $('rw-ok').onclick = () => $('reward').classList.add('hidden');
 }
 secrets.onAll = showReward;
-const tutorial = new Tutorial($('tutorial'), { onPractice: () => { gameSettings.practice = true; saveSettings(); lobby.refresh(); if (mode === 'lobby') startRace(); } });
+const tutorial = tutorialRef = new Tutorial($('tutorial'), { qr: () => raceQr?.svg, onPractice: () => { gameSettings.practice = true; saveSettings(); lobby.refresh(); if (mode === 'lobby') startRace(); } });
 const ceremony = new Ceremony(scene, world, places, $('ceremony-cap'));
 let music = null;
 function updateMuteBtn() { $('mute').textContent = isMuted() ? '🔇' : '🔊'; }
@@ -404,11 +407,12 @@ function makeHud(label, color, keysHelp, total) {
     <div class="p-secret"></div>
     <div class="p-wrong">Feil vei!</div>
     <div class="p-kajakk">🛶 PADLE! <span>${total > 1 || SOLO ? '' : '← → '}annenhver</span></div>
+    <div class="p-angrip"></div>
     <div class="p-finish"><b>MÅL!</b><span class="p-ftime"></span></div>
     ${keysHelp ? `<div class="p-keys">${keysHelp}</div>` : ''}`;
   $('views').append(d);
   const q = (c) => d.querySelector(c);
-  d.el = { lap: q('.p-lap'), time: q('.p-time'), laps: q('.p-laps'), kmh: q('.p-kmh'), drift: q('.p-drift-bar'), wrong: q('.p-wrong'), kajakk: q('.p-kajakk'), finish: q('.p-finish'), ftime: q('.p-ftime'), place: q('.p-place'),
+  d.el = { lap: q('.p-lap'), time: q('.p-time'), laps: q('.p-laps'), kmh: q('.p-kmh'), drift: q('.p-drift-bar'), wrong: q('.p-wrong'), kajakk: q('.p-kajakk'), angrip: q('.p-angrip'), finish: q('.p-finish'), ftime: q('.p-ftime'), place: q('.p-place'),
     item: q('.p-item'), icon: q('.p-icon'), iname: q('.p-iname'), uses: q('.p-uses'), grey: q('.p-grey'), caf: q('.p-caf'), secret: q('.p-secret') };
   return d;
 }
@@ -430,6 +434,23 @@ function layoutHuds() {
   const mm = $('minimap');
   mm.className = players.length === 3 ? 'mm-big' : players.length >= 2 ? 'mm-center' : '';
   $('hud-title').classList.toggle('hidden', players.length > 1);
+  updateRaceQr();
+}
+
+/** QR-koden ved kartet på PC-skjermen: flere kan bli med i neste løp. Skjules når alle plassene er tatt. */
+function updateRaceQr() {
+  const el = $('race-qr');
+  el.className = !raceQr || SOLO || roster().length >= MAX_PLAYERS ? 'hidden' : `n${players.length}`;
+  if (raceQr && el._k !== raceQr.code) { el._k = raceQr.code; el.innerHTML = `<div>${raceQr.svg}</div><b>Bli med!</b><span>${raceQr.code}</span>`; }
+}
+
+/** Teksten som blinker når man har plukket opp noe fra en boks. */
+const angripTekst = (p) => p.kind === 'keyboard' ? (p.input.schemeName === 'arrows' ? 'Klikk punktum (.)' : 'Klikk E') : p.kind === 'gamepad' ? 'Trykk X' : 'ANGRIP!';
+/** Blinker i fem sekunder etter at gjenstanden er klar, eller til den brukes. */
+function angripHint(k, r) {
+  if (!k.item || k.roll > 0 || k.inWater) { k.hintFrom = null; return false; }
+  if (k.hintFrom == null) { k.hintFrom = race.time; k.hintUses = k.item.uses; }
+  return !r.finished && race.state === 'racing' && k.item.uses === k.hintUses && race.time - k.hintFrom < 5;
 }
 
 function updateHud() {
@@ -447,6 +468,10 @@ function updateHud() {
     if (k.inWater) k.waterT = (k.waterT || 0) + 1 / 60; else k.waterT = 0;
     if (p.kind === 'touch') touchCtl.setKayak(k.inWater && !r.finished, true); // to store padleknapper
     e.kajakk.classList.toggle('show', k.inWater && k.waterT < 4 && race.state !== 'countdown');
+    p.angrip = angripHint(k, r);
+    if (p.angrip) e.angrip.textContent = angripTekst(p);
+    e.angrip.classList.toggle('show', p.angrip);
+    if (p.kind === 'touch') touchCtl.setHint(p.angrip);
     e.finish.classList.toggle('show', r.finished);
     if (r.finished) e.ftime.textContent = fmtTime(r.finishTime);
     updateItemHud(k, e);
@@ -504,8 +529,8 @@ function endCeremony() {
 let hudTimer = 0, lastState = '', lastWet = '';
 function sendHud(force) {
   const state = mode === 'lobby' ? 'lobby' : race.state;
-  // mobilene må få vite med en gang når bilen blir kajakk (andre knapper)
-  const wet = players.map((p) => (mode === 'race' && p.kart.inWater ? 1 : 0)).join('');
+  // mobilene må få vite med en gang når bilen blir kajakk (andre knapper), og når Angrep skal blinke
+  const wet = players.map((p) => (mode === 'race' ? (p.kart.inWater ? 1 : 0) + (p.angrip ? 2 : 0) : 0)).join('');
   if (!force && state === lastState && wet === lastWet && hudTimer > 0) return;
   lastState = state; lastWet = wet; hudTimer = 0.5;
   host.slots.forEach((s, i) => {
@@ -514,7 +539,7 @@ function sendHud(force) {
     const lap = p && race ? Math.min(race.info.get(p.kart).lap, race.laps) : 0;
     const place = p && race ? race.info.get(p.kart).place : 0;
     const kajakk = !!(p && mode === 'race' && p.kart.inWater);
-    host.send(i, { t: 'hud', state: p || mode === 'lobby' ? state : 'lobby', lap, laps: race?.laps ?? 1, place, char: `Figur ${(charChoice.get('phone' + i) ?? 0) + 1}`, kajakk, paused });
+    host.send(i, { t: 'hud', state: p || mode === 'lobby' ? state : 'lobby', lap, laps: race?.laps ?? 1, place, char: `Figur ${(charChoice.get('phone' + i) ?? 0) + 1}`, kajakk, angrip: !!(p?.angrip && mode === 'race'), paused });
   });
 }
 
@@ -638,8 +663,10 @@ function setPaused(on) {
   $('pause-pc').classList.toggle('hidden', !on);
   sendHud(true);
 }
-if (isTouchDevice()) {
-  lockZoom(); addFullscreenButton();
+addFullscreenButton();
+if (!isTouchDevice()) document.body.classList.add('pc');
+else {
+  lockZoom();
   const ti = new TouchInput();
   touchCtl = new TouchControls(ti, {
     pause: () => setPaused(true),

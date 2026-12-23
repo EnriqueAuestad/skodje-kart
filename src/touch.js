@@ -3,11 +3,16 @@
 // Høyre tommel: knapper som på en DS. Gass, Brems og Angrep (gjenstand).
 // Pauseknappen øverst i midten er et vanlig pausetegn (samme størrelse og stil som før).
 
-/** Er dette en mobil/nettbrett med berøringsskjerm? (?mobil=1 tvinger det på, ?mobil=0 av) */
+/** Er dette en mobil eller et nettbrett? En PC er alltid PC, også når den har berøringsskjerm.
+ *  (?mobil=0 slår mobilvisningen av. ?mobil=1 slår den på, men på en PC bare når spillet testes lokalt.) */
 export function isTouchDevice() {
   const p = new URLSearchParams(location.search).get('mobil');
-  if (p === '1') return true;
   if (p === '0') return false;
+  if (p === '1' && ['localhost', '127.0.0.1'].includes(location.hostname)) return true;
+  const ua = navigator.userAgent;
+  if (/Android|iPhone|iPad|iPod/i.test(ua)) return true;
+  if (/Macintosh/.test(ua)) return navigator.maxTouchPoints > 1; // iPad kaller seg Mac, men en Mac har ikke berøringsskjerm
+  if (/Windows|CrOS/.test(ua)) return false;
   return matchMedia('(pointer: coarse)').matches && navigator.maxTouchPoints > 0;
 }
 
@@ -111,6 +116,8 @@ export class TouchControls {
     this.el.classList.toggle('kayak', on); this.el.classList.toggle('paddles', on && paddles);
     this.#release();
   }
+  /** Angrep-knappen blinker når man har noe å bruke. */
+  setHint(on) { this.el.querySelector('.tc-x').classList.toggle('hint', on); }
   #closeMenu() { this.el.querySelector('#tc-menu').classList.add('hidden'); }
 
   #release() {

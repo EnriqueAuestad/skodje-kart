@@ -27,6 +27,7 @@ export function addFullscreenButton() {
     b.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${current() ? ICON.ut : ICON.inn}" fill="none" stroke="currentColor" stroke-width="5"/></svg>`;
   };
   b.addEventListener('click', () => {
+    b.blur(); // ellers trykker Mellomrom (drift) på knappen
     if (!canFullscreen()) showHomeHelp(); // iPhone: må legges på Hjem-skjermen
     else if (current()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
     else enterFullscreen();

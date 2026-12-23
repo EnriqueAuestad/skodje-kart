@@ -28,12 +28,17 @@ const QR = `<div class="tu-qr">${Array.from({ length: 49 }, (_, i) => `<i style=
 
 const CTL = PHONE('<div class="tu-ctl"><div class="tu-slide"><i></i></div><div class="tu-btns"><b class="x">Angrep</b><b class="a">Gass</b><b class="b">Brems</b></div></div>', 'wide');
 
+// fullskjerm: vinduet vokser til hele skjermen
+const FULL = (inner, cls) => `<div class="tu-fs ${cls}"><div class="tu-mon"><div class="tu-win"><u></u><span>🏎️</span></div></div>${inner}</div>`;
+const FS_IKON = '<svg viewBox="0 0 40 40" width="38" height="38"><path d="M4 14V4h10 M26 4h10v10 M36 26v10H26 M14 36H4V26" fill="none" stroke="currentColor" stroke-width="5"/></svg>';
+
 const STEPS_PC = [
   { tekst: 'Hei, og velkommen til Skodje! Jeg skal vise deg hvordan du styrer. Det tar bare tre små steg.', bilde: '<div class="tu-big">🏁</div>' },
-  { tekst: '1. Ta fram mobilen og skann QR-koden på skjermen. Mobilen må være på samme wifi som PC-en.', bilde: PHONE(QR, 'scan') },
+  { tekst: '1. Ta fram mobilen og skann QR-koden på skjermen. Mobilen må være på samme wifi som PC-en.', bilde: PHONE(QR, 'scan'), qr: true },
   { tekst: '2. Skriv navnet ditt og trykk «Bli med». Da får du din egen farge.', bilde: PHONE('<div class="tu-in">Navnet ditt</div><div class="tu-btn">Bli med!</div>') },
   { tekst: '3. Hold mobilen på tvers. Dra venstre tommel til sidene for å svinge. Med høyre tommel holder du inne Gass for å kjøre. Brems stopper bilen, og holder du den inne, rygger du. Trykk Angrep når du har noe i boksen.', bilde: CTL },
-  { tekst: 'Vil du heller spille på PC? Gassen går av seg selv. Styr med piltastene, bruk Mellomrom for drift og E for gjenstand. Lykke til! Bare plasseringen teller.', bilde: '<div class="tu-keys"><kbd>←</kbd><kbd>→</kbd><kbd class="w">Mellomrom</kbd><kbd>E</kbd></div>', last: true },
+  { tekst: 'Vil du heller spille på PC? Gassen går av seg selv. Styr med piltastene, bruk Mellomrom for drift og E for gjenstand.', bilde: '<div class="tu-keys"><kbd>←</kbd><kbd>→</kbd><kbd class="w">Mellomrom</kbd><kbd>E</kbd></div>' },
+  { tekst: 'Vil du ha spillet på hele skjermen? Trykk på F på tastaturet, eller på «Fullskjerm» i lobbyen. Trykk F igjen for å gå ut. Lykke til! Bare plasseringen teller.', bilde: FULL('<kbd>F</kbd>', 'pc'), last: true },
 ];
 
 // spillet kjøres rett på mobilen: ingen QR-kode eller tastatur
@@ -41,13 +46,14 @@ const STEPS_MOBIL = [
   { tekst: 'Hei, og velkommen til Skodje! Jeg skal vise deg hvordan du styrer. Det tar bare tre små steg.', bilde: '<div class="tu-big">🏁</div>' },
   { tekst: '1. Hold mobilen på tvers. Dra venstre tommel til sidene for å svinge. Slipper du, kjører bilen rett frem.', bilde: CTL },
   { tekst: '2. Hold inne Gass med høyre tommel for å kjøre. Brems stopper bilen, og holder du den inne, rygger du. Ved vannet kommer to store padleknapper: trykk annenhver gang.', bilde: CTL },
-  { tekst: '3. Kjør gjennom boksene med spørsmålstegn, og trykk Angrep for å bruke det du får. Lykke til! Bare plasseringen teller.', bilde: '<div class="tu-big">❓</div>', last: true },
+  { tekst: '3. Kjør gjennom boksene med spørsmålstegn, og trykk Angrep når det blinker.', bilde: '<div class="tu-big">❓</div>' },
+  { tekst: 'Vil du ha spillet på hele skjermen? Trykk på denne knappen øverst. På iPhone viser den hvordan du gjør det. Lykke til! Bare plasseringen teller.', bilde: FULL(`<b class="tu-fsb">${FS_IKON}</b>`, 'mob'), last: true },
 ];
 const STEPS = isTouchDevice() ? STEPS_MOBIL : STEPS_PC;
 
 export class Tutorial {
-  constructor(el, { onPractice } = {}) {
-    this.el = el; this.onPractice = onPractice; this.i = 0;
+  constructor(el, { onPractice, qr } = {}) {
+    this.el = el; this.qr = qr; this.onPractice = onPractice; this.i = 0;
     el.addEventListener('click', (e) => {
       const a = e.target.closest('[data-tu]')?.dataset.tu;
       if (a === 'skip' || a === 'done') this.hide();
@@ -59,6 +65,8 @@ export class Tutorial {
   get firstTime() { return !localStorage.getItem(KEY); }
   get open() { return !this.el.classList.contains('hidden'); }
   show() { this.i = 0; this.#draw(); this.el.classList.remove('hidden'); }
+  /** Tegn på nytt, f.eks. når QR-koden er klar. */
+  refresh() { if (this.open) this.#draw(); }
   hide() { this.el.classList.add('hidden'); localStorage.setItem(KEY, '1'); }
   /** Enter/høyrepil = neste, Esc = hopp over. */
   key(code) {
@@ -76,7 +84,7 @@ export class Tutorial {
         <div class="tu-row">
           ${GUIDE}
           <div class="tu-main">
-            <div class="tu-board">${s.bilde}</div>
+            <div class="tu-board">${s.qr && this.qr?.() ? `<div class="tu-ekte"><div>${this.qr()}</div>${s.bilde}</div>` : s.bilde}</div>
             <div class="tu-bubble">${s.tekst}</div>
           </div>
         </div>

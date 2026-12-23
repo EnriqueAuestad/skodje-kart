@@ -92,3 +92,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 
 /* lave skjermer: alt på «Bli med»-siden skal få plass */
 @media (max-height: 420px) { .screen { gap: 6px; padding: 8px 20px; } .screen h1 { font-size: 24px; margin: 0; } .screen input { padding: 6px 12px; } #join-btn { padding: 8px 36px; font-size: 20px; } #solo { padding: 4px; } }
+
+/* blinker når man har noe å bruke */
+#angrip { position: absolute; top: 42%; left: 0; right: 0; text-align: center; font-size: 44px; font-weight: 900; color: #fde047; pointer-events: none; animation: angrip .4s infinite alternate; }
+@keyframes angrip { to { opacity: .25; } }

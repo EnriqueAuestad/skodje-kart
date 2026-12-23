@@ -295,7 +295,13 @@ body.touch .lb-players { grid-template-columns: minmax(0, 420px); }
 .mp-card { background: #0f172a; border: 2px solid #334155; border-radius: 20px; padding: 16px 26px; width: min(720px, 95vw); max-height: 97vh; overflow-y: auto; box-sizing: border-box; font-size: 16px; line-height: 1.35; }
 .mp-card h2 { margin: 0 0 8px; } .mp-card p { margin: 6px 0; color: #cbd5e1; font-size: 15px; }
 .mpa-scene { display: block; width: 100%; max-height: 48vh; border-radius: 12px; background: #dbeafe; }
-.mpa-steg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0; }
+.mpa-bilde { position: relative; }
+.mpa-kode { position: absolute; inset: 0; border-radius: 12px; background: #1e3a5f; color: #fff; display: flex; align-items: center; justify-content: center; gap: 24px; opacity: 0; pointer-events: none; transition: opacity .5s; text-align: center; padding: 8px; box-sizing: border-box; }
+[data-s="5"] .mpa-kode { opacity: 1; }
+.mpa-kode > div { height: 92%; max-height: 300px; aspect-ratio: 1; background: #fff; border-radius: 10px; } .mpa-kode svg { width: 100%; height: 100%; display: block; }
+.mp-card .mpa-kode p { margin: 0; font-size: 16px; color: #cbd5e1; } .mpa-kode p b { display: block; font-size: 34px; letter-spacing: 5px; color: #fde047; }
+.mpa-kode:has(.adr) { flex-direction: column; gap: 8px; } .mpa-kode .adr { font-size: clamp(15px, 2.4vw, 24px); color: #fde047; overflow-wrap: anywhere; }
+.mpa-steg { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 10px 0; }
 .mpa-st { font: inherit; font-size: 14px; line-height: 1.3; text-align: left; color: #fff; background: #1e293b; border: 2px solid transparent; border-radius: 12px; padding: 8px; cursor: pointer; }
 .mpa-st[aria-pressed="true"] { border-color: #a78bfa; background: #334155; }
 .mpa-st i { display: grid; place-items: center; width: 24px; height: 24px; margin-bottom: 4px; border-radius: 50%; background: #7c3aed; font-style: normal; font-weight: 700; }
@@ -310,5 +316,36 @@ body.touch .lb-players { grid-template-columns: minmax(0, 420px); }
 /* mobil: stegene som liste, ved siden av bildet på tvers og under det på høykant */
 @media (max-height: 470px), (max-width: 600px) { .mp-card { padding: 8px 16px; } .mp-card h2 { font-size: 18px; margin-bottom: 5px; } .mp-card p { font-size: 12px; margin: 4px 0; }
   .mpa-steg { grid-template-columns: 1fr; gap: 4px; margin: 0; } .mpa-st { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 4px 8px; } .mpa-st i { flex: none; width: 21px; height: 21px; margin: 0; } .mpa-ok { font-size: 15px; padding: 6px 26px; margin-top: 5px; } }
-@media (max-height: 470px) and (min-width: 560px) { .mpa { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; align-items: center; } .mpa-scene { max-height: none; } .mp-card { position: relative; } .mpa-ok { position: absolute; top: 6px; right: 16px; margin: 0; padding: 4px 22px; } }
+@media (max-height: 470px) and (min-width: 560px) { .mpa { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; align-items: center; } .mpa-scene { max-height: none; } .mpa-alene { display: none; } .mpa-st { font-size: 12px; padding: 3px 8px; } .mp-card { position: relative; } .mpa-ok { position: absolute; top: 6px; right: 16px; margin: 0; padding: 4px 22px; } }
 @media (max-width: 559px) { .mpa-scene { margin-bottom: 6px; } }
+
+/* PC: fullskjermknapp nede til høyre ved siden av lydknappen, og i lobbyen */
+.lb-top { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; } .lb-top .lb-flere { margin: 0; }
+.lb-fs { background: #0891b2; box-shadow: 0 4px 0 #155e75; }
+body.pc #fs-btn { top: auto; left: auto; right: 62px; bottom: 34px; margin: 0; width: 34px; height: 32px; padding: 6px; border: 0; border-radius: 10px; background: rgba(15,23,42,.6); color: #fff; box-shadow: none; cursor: pointer; }
+body.pc:has(#lobby.hidden) #mute { top: 14px; bottom: auto; right: 250px; } body.pc:has(#lobby.hidden) #fs-btn { top: 14px; bottom: auto; right: 300px; } /* i løpet: ved kartet, så farten synes */
+body.pc:has(#lobby.hidden):has(#minimap:is(.mm-center, .mm-big)) #mute { right: 14px; } body.pc:has(#lobby.hidden):has(#minimap:is(.mm-center, .mm-big)) #fs-btn { right: 64px; }
+
+/* QR-koden ved kartet (PC) */
+#race-qr { position: absolute; top: 174px; right: 18px; width: 124px; padding: 6px; box-sizing: border-box; background: rgba(15,23,42,.6); border-radius: 12px; text-align: center; font-size: 14px; line-height: 1.25; }
+#race-qr div { background: #fff; border-radius: 8px; overflow: hidden; } #race-qr svg { display: block; width: 100%; height: auto; }
+#race-qr b { display: block; margin-top: 4px; } #race-qr span { letter-spacing: 3px; color: #fde047; font-weight: 700; }
+#race-qr.n2 { top: 50%; transform: translateY(-50%); }
+#race-qr.n3 { top: auto; bottom: 70px; right: 10px; width: 112px; }
+#minimap.hidden + #race-qr { display: none; }
+
+/* blinker når man har plukket opp noe fra en boks */
+.p-angrip { position: absolute; top: 32%; left: 0; right: 0; text-align: center; font-size: 58px; font-weight: 900; color: #fde047; text-shadow: 0 4px 0 #7e22ce, 0 6px 14px rgba(0,0,0,.5); display: none; pointer-events: none; }
+.p-angrip.show { display: block; animation: angrip .4s infinite alternate; } @keyframes angrip { from { opacity: 1; } to { opacity: .45; transform: scale(1.06); } }
+.phud.compact .p-angrip { font-size: 34px; } body.touch .p-angrip { top: 40%; font-size: 40px; }
+
+/* velkomstguiden: ekte QR-kode og fullskjerm */
+.tu-ekte { display: flex; align-items: center; gap: 34px; } .tu-ekte > div:first-child { width: 176px; height: 176px; background: #fff; border-radius: 8px; } .tu-ekte > div:first-child svg { width: 100%; height: 100%; display: block; }
+.tu-fs { display: flex; align-items: center; gap: 34px; }
+.tu-mon { position: relative; width: 230px; height: 138px; border: 7px solid #111827; border-radius: 10px; background: #64748b; overflow: hidden; }
+.tu-win { position: absolute; inset: 24px 44px; background: #7dd3fc; display: grid; place-items: center; font-size: 34px; animation: tu-full 3s ease-in-out infinite; } .tu-win u { position: absolute; top: 0; left: 0; right: 0; height: 13px; background: #e2e8f0; animation: tu-bar 3s ease-in-out infinite; }
+.tu-fs.mob .tu-win { animation: none; inset: 0; }
+@keyframes tu-full { 0%, 35% { inset: 24px 44px; } 50%, 90% { inset: 0; } 100% { inset: 24px 44px; } }
+@keyframes tu-bar { 0%, 35% { transform: none; } 50%, 90% { transform: translateY(-110%); } 100% { transform: none; } }
+.tu-fs kbd, .tu-fsb { background: #f8fafc; color: #111; border-radius: 10px; padding: 14px 22px; font: 700 34px sans-serif; box-shadow: 0 5px 0 #94a3b8; animation: tu-trykk 3s infinite; } .tu-fsb { padding: 10px; display: grid; }
+@keyframes tu-trykk { 0%, 20%, 42%, 100% { transform: none; box-shadow: 0 5px 0 #94a3b8; } 30% { transform: translateY(5px); box-shadow: 0 0 0 #94a3b8; background: #fde047; } }

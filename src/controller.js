@@ -83,6 +83,7 @@ function onMessage(msg) {
     if (msg.char) $('char-name').textContent = msg.char;
     $('place').textContent = msg.state === 'racing' && msg.place ? msg.place + '.' : '';
     setKayak(!!msg.kajakk);
+    controls.setHint(!!msg.angrip); $('angrip').classList.toggle('hidden', !msg.angrip);
     if (!!msg.paused !== paused) { paused = !!msg.paused; controls.setPaused(paused); }
     $('race-info').textContent = msg.state === 'racing' ? `Runde ${msg.lap}/${msg.laps}` :
       msg.state === 'countdown' ? 'Gjør deg klar!' : msg.state === 'finished' ? 'I mål!' : 'Venter på start';

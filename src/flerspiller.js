@@ -1,7 +1,7 @@
 // Animert forklaring på flerspiller: vises oppå lobbyen, både på PC og mobil.
 import { MAX_PLAYERS } from './net.js';
 
-const STEG = ['Åpne spillet på en <b>PC</b>, gjerne koblet til TV', 'Alle skanner samme <b>QR-kode</b> med mobilen', 'Skriv navn og trykk <b>«Bli med!»</b>', 'Trykk <b>«Start løp»</b> når alle er med', 'Hold mobilen <b>på tvers</b> og bruk den som ratt'];
+const STEG_FELLES = ['Åpne spillet på en <b>PC</b>, gjerne koblet til TV', 'Alle skanner samme <b>QR-kode</b> med mobilen', 'Skriv navn og trykk <b>«Bli med!»</b>', 'Trykk <b>«Start løp»</b> når alle er med', 'Hold mobilen <b>på tvers</b> og bruk den som ratt'];
 const DEFS = `<defs><g id="mpa-bil"><rect x="-20" y="-4" width="40" height="12" rx="5"/><circle cx="0" cy="-10" r="7" fill="#fbbf24"/><circle cx="-13" cy="9" r="6" fill="#1f2937"/><circle cx="13" cy="9" r="6" fill="#1f2937"/></g>
   <g id="mpa-land"><path d="M0 60L45 25l40 35 45-42 75 42v110H0z" fill="#7c93a8"/><path d="M0 60h205v110H0z" fill="#4d9a51"/><path d="M92 60h21l62 110H30z" fill="#6b7280"/></g>
   <g id="mpa-qr" fill="#111827"><path d="M0 0h20v20H0zM40 0h20v20H40zM0 40h20v20H0z"/><path d="M5 5h10v10H5zM45 5h10v10H45zM5 45h10v10H5z" fill="#fff"/><path d="M8 8h4v4H8zM48 8h4v4h-4zM8 48h4v4H8zM26 2h6v10h-6zM24 18h10v6H24zM2 26h8v6H2zM16 28h12v6H16zM34 30h8v8h-8zM48 26h10v6H48zM26 42h8v14h-8zM40 44h8v6h-8zM52 40h6v10h-6zM42 54h14v5H42z"/></g></defs>`;
@@ -24,28 +24,39 @@ const SCENE = `<svg class="mpa-scene" viewBox="0 0 640 330" aria-hidden="true">$
   <g class="v a4"><rect x="115" y="22" width="410" height="170" fill="#8ecae6"/><use href="#mpa-land" x="115" y="22"/><use href="#mpa-land" x="320" y="22"/><rect x="317" y="22" width="6" height="170" fill="#1f2937"/><g transform="translate(217 150)"><use class="kjor" href="#mpa-bil" fill="#dc2626"/></g><g transform="translate(422 150)"><use class="kjor" href="#mpa-bil" fill="#2563eb"/></g><text x="125" y="42" font-size="15" font-weight="700" fill="#111827">Kari</text><text x="333" y="42" font-size="15" font-weight="700" fill="#111827">Ola</text></g>
   ${mobil('Kari', 200, '#dc2626')}${mobil('Ola', 440, '#2563eb')}</svg>`;
 
-export function showMultiplayerHelp() {
+/** solo = åpnet på mobil (ikke noe rom der). rom() gir { code, qr } når rommet er klart. */
+export function showMultiplayerHelp({ solo, rom }) {
   if (document.getElementById('mp-help')) return;
   const d = document.createElement('div');
+  const STEG = [...STEG_FELLES, solo ? '<b>Åpne adressen på PC-en</b>, så vises QR-koden der' : '<b>Skann koden nå</b>, og bli med!'];
+  const adresse = location.host + location.pathname.replace(/[^/]*$/, '');
   d.id = 'mp-help';
   d.innerHTML = `<div class="mp-card" role="dialog" aria-label="Slik spiller dere sammen">
     <h2>👥 Slik spiller dere sammen</h2>
-    <div class="mpa">${SCENE}<div class="mpa-steg">${STEG.map((t, i) => `<button type="button" class="mpa-st" data-i="${i}"><i>${i + 1}</i><span>${t}</span></button>`).join('')}</div></div>
+    <div class="mpa"><div class="mpa-bilde">${SCENE}<div class="mpa-kode"></div></div><div class="mpa-steg">${STEG.map((t, i) => `<button type="button" class="mpa-st" data-i="${i}"><i>${i + 1}</i><span>${t}</span></button>`).join('')}</div></div>
     <p>Opptil ${MAX_PLAYERS} spillere. Mobilene bør være på samme wifi som PC-en. Tastatur og håndkontroll virker også.</p>
-    <p><b>Alene?</b> Åpne spillet rett på mobilen og kjør mot robotene.</p>
+    <p class="mpa-alene"><b>Alene?</b> Åpne spillet rett på mobilen og kjør mot robotene.</p>
     <button type="button" class="mpa-ok">Skjønner!</button></div>`;
   const card = d.querySelector('.mp-card'), knapper = [...d.querySelectorAll('.mpa-st')];
   let timer, auto = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tegnKode = () => {
+    const r = rom(), el = d.querySelector('.mpa-kode');
+    el.innerHTML = solo ? `<span>Skriv dette i nettleseren på PC-en:</span><b class="adr">${adresse}</b>`
+      : r.qr ? `<div>${r.qr}</div><p>Romkode<b>${r.code}</b></p>` : '<span>Lager rom …</span>';
+    if (!solo && !r.qr && d.isConnected) timer = setTimeout(tegnKode, 500);
+  };
   const vis = (i) => {
     clearTimeout(timer);
     card.dataset.s = i;
+    if (i === 5) tegnKode();
     knapper.forEach((k, n) => k.setAttribute('aria-pressed', String(n === i)));
-    if (auto) timer = setTimeout(() => vis((i + 1) % STEG.length), i === 4 ? 4500 : 3000);
+    if (auto && i < 5) timer = setTimeout(() => vis(i + 1), i === 4 ? 4500 : 3000); // stopper på koden, så alle rekker å skanne
   };
   // trykk på et steg: stopp der. Trykk på det samme en gang til: spill videre.
   knapper.forEach((k) => k.addEventListener('click', () => {
-    auto = !auto && k.getAttribute('aria-pressed') === 'true';
-    vis(Number(k.dataset.i));
+    const i = Number(k.dataset.i);
+    auto = !auto && i < 5 && k.getAttribute('aria-pressed') === 'true';
+    vis(i);
   }));
   const lukk = () => { clearTimeout(timer); d.remove(); };
   d.querySelector('.mpa-ok').addEventListener('click', lukk);

@@ -1,5 +1,5 @@
 // Lobbyen: spill på PC (tastatur/håndkontroll) eller koble til mobiler med QR-kode.
-import qrcode from '../vendor/qrcode.mjs';
+import { qrSvg } from './qr.js';
 import { MAX_PLAYERS } from './net.js';
 import { isTouchDevice } from './touch.js';
 import { showMultiplayerHelp } from './flerspiller.js';
@@ -16,7 +16,8 @@ export class Lobby {
       <div class="lb-card">
         <button class="lb-help" id="lb-help" title="Veiledning">?</button>
         <h1>Skodje Kart</h1>
-        <button class="lb-flere" id="lb-flere">👥 Slik spiller dere sammen</button>
+        <div class="lb-top"><button class="lb-flere" id="lb-flere">👥 Multiplayer</button>
+        <button class="lb-flere lb-fs" id="lb-fs">Fullskjerm (F)</button></div>
         <div class="lb-cols">
           <div class="lb-col">
             <h2>🖥️ Spill på PC</h2>
@@ -67,7 +68,8 @@ export class Lobby {
     el.querySelector('#lb-add-kb').onclick = () => actions.addKeyboard();
     el.querySelector('#lb-start').onclick = () => actions.start();
     el.querySelector('#lb-help').onclick = () => actions.help();
-    el.querySelector('#lb-flere').onclick = () => showMultiplayerHelp();
+    el.querySelector('#lb-flere').onclick = () => showMultiplayerHelp({ solo: isTouchDevice(), rom: () => ({ code: this.code, qr: this.qr }) });
+    el.querySelector('#lb-fs').onclick = (e) => { e.currentTarget.blur(); actions.fullscreen(); };
     el.querySelector('#lb-secrets').onclick = (e) => {
       if (e.target.id === 'lb-reward') actions.showReward();
       if (e.target.id === 'lb-reset') actions.resetSecrets();
@@ -96,7 +98,7 @@ export class Lobby {
     head.textContent = 'Navnet ditt';
     q('.lb-settings').before(head, players);
     q('#lb-chars').previousElementSibling.querySelector('small').textContent = 'trykk på en for å velge den';
-    q('.lb-foot').remove();
+    q('.lb-foot').remove(); q('#lb-fs').classList.add('hidden'); // mobilen har sin egen knapp i hjørnet
   }
 
   /** Ber om navn: setter markøren i navnefeltet. */
@@ -120,9 +122,9 @@ export class Lobby {
   }
 
   #drawQr() {
-    const qr = qrcode(0, 'M');
-    qr.addData(this.url); qr.make();
-    this.el.querySelector('#lb-qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    this.qr = qrSvg(this.url);
+    this.el.querySelector('#lb-qr').innerHTML = this.qr;
+    this.actions.onQr?.(this.qr, this.code);
     this.el.querySelector('#lb-url').textContent = this.url.replace(/^https?:\/\//, '');
   }
 

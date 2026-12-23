@@ -32,6 +32,7 @@
 .tc-a { right: 0; top: calc(50% - var(--tc-ga) / 2); width: var(--tc-ga); height: var(--tc-ga); background: linear-gradient(#bbf7d0, #22c55e); }
 .tc-b { left: calc(50% - var(--tc-b) / 2); bottom: 0; background: linear-gradient(#fecaca, #ef4444); }
 .tc-x { background: linear-gradient(#e9d5ff, #a855f7); }
+.tc-btn.hint { animation: tc-hint .4s infinite alternate; } @keyframes tc-hint { to { transform: scale(1.12); box-shadow: 0 0 0 6px #fde047, 0 0 26px 10px rgba(253,224,71,.8); opacity: 1; } }
 .tc-btn.down { transform: translateY(4px) scale(.95); box-shadow: 0 1px 0 rgba(0,0,0,.35); filter: brightness(1.15); opacity: 1; }
 
 /* pause: lite pausetegn øverst i midten */
