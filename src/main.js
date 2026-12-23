@@ -35,9 +35,11 @@ const hexNum = (s) => parseInt(String(s).replace('#', ''), 16);
 const css = (n) => '#' + n.toString(16).padStart(6, '0');
 
 // innstillinger fra lobbyen (huskes til neste gang)
-const gameSettings = Object.assign({ difficulty: 'middels', practice: false },
+const gameSettings = Object.assign({ difficulty: 'lett', practice: false },
   JSON.parse(localStorage.getItem('skodjeKart.settings') || '{}'));
-if (!DIFFICULTY[gameSettings.difficulty]) gameSettings.difficulty = 'middels';
+// Lett er standard. Eldre lagringer har «middels» uten at noen valgte det, så de nullstilles én gang
+if (!DIFFICULTY[gameSettings.difficulty] || !gameSettings.lettStandard) gameSettings.difficulty = 'lett';
+gameSettings.lettStandard = true;
 const saveSettings = () => localStorage.setItem('skodjeKart.settings', JSON.stringify(gameSettings));
 // karaktervalg per spiller (id -> indeks i CHARS)
 const charChoice = new Map();
