@@ -1,0 +1,266 @@
+{
+ "fart": {
+  "toppfart": {
+   "verdi": 24,
+   "min": 10,
+   "max": 60,
+   "steg": 0.5,
+   "forklaring": "Høyeste fart på vei (meter per sekund, 24 = ca 86 km/t)"
+  },
+  "akselerasjon": {
+   "verdi": 13,
+   "min": 3,
+   "max": 40,
+   "steg": 0.5,
+   "forklaring": "Hvor fort bilen får opp farten"
+  },
+  "bremsekraft": {
+   "verdi": 30,
+   "min": 5,
+   "max": 80,
+   "steg": 1,
+   "forklaring": "Hvor hardt bilen bremser"
+  },
+  "ryggefart": {
+   "verdi": 7,
+   "min": 2,
+   "max": 20,
+   "steg": 0.5,
+   "forklaring": "Høyeste fart bakover"
+  },
+  "luftmotstand": {
+   "verdi": 0.35,
+   "min": 0,
+   "max": 2,
+   "steg": 0.05,
+   "forklaring": "Hvor fort bilen ruller ut når man slipper gassen"
+  },
+  "utenfor_vei_fart": {
+   "verdi": 0.45,
+   "min": 0.1,
+   "max": 1,
+   "steg": 0.05,
+   "forklaring": "Toppfart på gress, som andel av vanlig toppfart"
+  },
+  "bakke_effekt": {
+   "verdi": 0.5,
+   "min": 0,
+   "max": 1.5,
+   "steg": 0.05,
+   "forklaring": "Hvor mye bakker bremser oppover og gir fart nedover (0 = flatt)"
+  }
+ },
+ "sving": {
+  "svingfart": {
+   "verdi": 2.1,
+   "min": 0.5,
+   "max": 5,
+   "steg": 0.05,
+   "forklaring": "Hvor raskt bilen snur når du styrer"
+  },
+  "styrerespons": {
+   "verdi": 9,
+   "min": 1,
+   "max": 30,
+   "steg": 0.5,
+   "forklaring": "Hvor raskt rattet følger kontrollen (høy = kvikk)"
+  },
+  "sving_ved_toppfart": {
+   "verdi": 0.7,
+   "min": 0.2,
+   "max": 1.2,
+   "steg": 0.05,
+   "forklaring": "Svingevne ved toppfart (1 = like skarp som ved lav fart)"
+  },
+  "grep": {
+   "verdi": 9,
+   "min": 1,
+   "max": 30,
+   "steg": 0.5,
+   "forklaring": "Veigrep: høy = bilen glir lite sidelengs"
+  },
+  "grus_grep": {
+   "verdi": 0.8,
+   "min": 0.3,
+   "max": 1,
+   "steg": 0.05,
+   "forklaring": "Veigrep på grusvei, som andel av vanlig grep (1 = som asfalt)"
+  }
+ },
+ "drift": {
+  "drift_grep": {
+   "verdi": 2.4,
+   "min": 0.3,
+   "max": 10,
+   "steg": 0.1,
+   "forklaring": "Veigrep mens man drifter (lav = mer skrens)"
+  },
+  "drift_sving": {
+   "verdi": 1.35,
+   "min": 1,
+   "max": 2.5,
+   "steg": 0.05,
+   "forklaring": "Hvor mye skarpere bilen svinger i drift"
+  },
+  "drift_minstefart": {
+   "verdi": 9,
+   "min": 0,
+   "max": 25,
+   "steg": 0.5,
+   "forklaring": "Må ha minst denne farten for å drifte"
+  },
+  "turbo_tid_1": {
+   "verdi": 0.9,
+   "min": 0.2,
+   "max": 3,
+   "steg": 0.1,
+   "forklaring": "Sekunder drift før liten turbo (blå gnister)"
+  },
+  "turbo_tid_2": {
+   "verdi": 1.9,
+   "min": 0.5,
+   "max": 5,
+   "steg": 0.1,
+   "forklaring": "Sekunder drift før stor turbo (oransje gnister)"
+  },
+  "turbo_ekstrafart": {
+   "verdi": 7,
+   "min": 0,
+   "max": 20,
+   "steg": 0.5,
+   "forklaring": "Ekstra fart under turbo"
+  },
+  "turbo_lengde": {
+   "verdi": 0.9,
+   "min": 0.2,
+   "max": 3,
+   "steg": 0.1,
+   "forklaring": "Sekunder turbo (stor turbo varer dobbelt)"
+  }
+ },
+ "kamera": {
+  "avstand": {
+   "verdi": 6.5,
+   "min": 3,
+   "max": 15,
+   "steg": 0.25,
+   "forklaring": "Hvor langt bak bilen kameraet er"
+  },
+  "hoyde": {
+   "verdi": 2.6,
+   "min": 1,
+   "max": 8,
+   "steg": 0.1,
+   "forklaring": "Hvor høyt kameraet er"
+  },
+  "se_fremover": {
+   "verdi": 4,
+   "min": 0,
+   "max": 12,
+   "steg": 0.5,
+   "forklaring": "Hvor langt foran bilen kameraet ser"
+  },
+  "stivhet": {
+   "verdi": 7,
+   "min": 1,
+   "max": 20,
+   "steg": 0.5,
+   "forklaring": "Hvor tett kameraet følger (lav = myk og forsinket)"
+  },
+  "synsvinkel": {
+   "verdi": 68,
+   "min": 40,
+   "max": 100,
+   "steg": 1,
+   "forklaring": "Vidvinkel (grader)"
+  },
+  "fart_zoom": {
+   "verdi": 12,
+   "min": 0,
+   "max": 30,
+   "steg": 1,
+   "forklaring": "Ekstra vidvinkel ved høy fart (fartsfølelse)"
+  }
+ },
+ "kajakk": {
+  "toppfart": {
+   "verdi": 15,
+   "min": 5,
+   "max": 30,
+   "steg": 0.5,
+   "forklaring": "Høyeste fart i kajakken (meter per sekund)"
+  },
+  "tak_fart": {
+   "verdi": 3.2,
+   "min": 0.5,
+   "max": 8,
+   "steg": 0.1,
+   "forklaring": "Hvor mye fart ett padletak gir"
+  },
+  "samme_side": {
+   "verdi": 0.7,
+   "min": 0,
+   "max": 1,
+   "steg": 0.05,
+   "forklaring": "Fart fra tak på samme side to ganger på rad (1 = like bra som annenhver)"
+  },
+  "vannmotstand": {
+   "verdi": 0.6,
+   "min": 0.1,
+   "max": 2,
+   "steg": 0.05,
+   "forklaring": "Hvor fort kajakken mister fart når man slutter å padle"
+  },
+  "tak_sving": {
+   "verdi": 0.85,
+   "min": 0,
+   "max": 3,
+   "steg": 0.05,
+   "forklaring": "Hvor mye kajakken snur for hvert tak (høyre tak snur mot venstre)"
+  },
+  "svingdemping": {
+   "verdi": 3.5,
+   "min": 0.5,
+   "max": 10,
+   "steg": 0.1,
+   "forklaring": "Hvor fort svingen roer seg etter et tak"
+  },
+  "min_takt": {
+   "verdi": 0.11,
+   "min": 0.03,
+   "max": 0.4,
+   "steg": 0.01,
+   "forklaring": "Korteste tid mellom to tak (sekunder)"
+  }
+ },
+ "mobil": {
+  "tilt_folsomhet": {
+   "verdi": 1.0,
+   "min": 0.3,
+   "max": 3,
+   "steg": 0.05,
+   "forklaring": "(Fra fase 3) Hvor mye man må vippe mobilen"
+  },
+  "tilt_maks_grader": {
+   "verdi": 30,
+   "min": 10,
+   "max": 60,
+   "steg": 1,
+   "forklaring": "(Fra fase 3) Vipping i grader som gir fullt utslag"
+  },
+  "tilt_dodsone": {
+   "verdi": 3,
+   "min": 0,
+   "max": 15,
+   "steg": 0.5,
+   "forklaring": "(Fra fase 3) Små vippinger under dette ignoreres"
+  },
+  "beroring_folsomhet": {
+   "verdi": 1.0,
+   "min": 0.3,
+   "max": 3,
+   "steg": 0.05,
+   "forklaring": "(Fra fase 3) Følsomhet for berøringsstyring"
+  }
+ }
+}

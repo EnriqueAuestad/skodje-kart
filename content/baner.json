@@ -1,0 +1,37 @@
+{
+ "baner": [
+  {
+   "id": "skodje",
+   "navn": "Skodje sentrum",
+   "beskrivelse": "Rundt sentrum, forbi bedehuset og butikken",
+   "kart": "data/skodje-map.json",
+   "rute": "content/rute.json",
+   "steder": "content/landmarks.json",
+   "osm": "tools/osm",
+   "midt": [
+    62.50555,
+    6.6993
+   ]
+  },
+  {
+   "id": "berg",
+   "navn": "Berg rundt",
+   "beskrivelse": "Opp skogsbilveien, forbi Nihusen og padling i Bakkebukta",
+   "kart": "data/berg-map.json",
+   "rute": "content/bane2/rute.json",
+   "steder": "content/bane2/landmarks.json",
+   "osm": "tools/osm-berg",
+   "luft": {
+    "opp": 1195,
+    "sky": 1240,
+    "glid": 1560,
+    "land": 1950,
+    "hoyde": 70
+   },
+   "midt": [
+    62.5095,
+    6.661
+   ]
+  }
+ ]
+}

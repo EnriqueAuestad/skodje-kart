@@ -1,0 +1,67 @@
+/* Knappene på skjermen: brukes både når spillet kjøres på mobilen og på kontrollsiden (controller.html) */
+#touch { position: fixed; inset: 0; z-index: 15; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+#touch.hidden { display: none; }
+#touch button { font: inherit; border: 0; color: #fff; touch-action: none; -webkit-tap-highlight-color: transparent; }
+
+/* venstre tommel: glidebryter */
+/* --tc-w = bredden på glidebryteren, --tc-lift = hvor høyt over nederste kant den står */
+#touch { --tc-w: min(41vw, 350px); --tc-lift: max(60px, calc(env(safe-area-inset-bottom) + 38px)); }
+.tc-slider { position: absolute; left: 0; bottom: 0; width: 50vw; height: 52vh; pointer-events: auto;
+  display: flex; align-items: flex-end; padding: 0 0 var(--tc-lift) max(22px, env(safe-area-inset-left)); }
+.tc-track { position: relative; width: var(--tc-w); height: 64px; border-radius: 32px; background: rgba(15,23,42,.45);
+  border: 3px solid rgba(255,255,255,.35); display: flex; justify-content: space-between; align-items: center; padding: 0 16px;
+  font-size: 18px; color: rgba(255,255,255,.55); }
+.tc-track::after { content: ''; position: absolute; left: 50%; top: 10px; bottom: 10px; width: 2px; background: rgba(255,255,255,.3); }
+.tc-knob { position: absolute; left: calc(max(22px, env(safe-area-inset-left)) + var(--tc-w) / 2 - 38px); bottom: calc(var(--tc-lift) - 6px);
+  width: 76px; height: 76px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #cbd5e1 60%, #94a3b8);
+  box-shadow: 0 4px 10px rgba(0,0,0,.45); pointer-events: none; }
+.tc-knob.back { transition: transform .15s ease-out; }
+.tc-slider.on .tc-track { border-color: #f97316; }
+
+/* høyre tommel: knapper i DS-stil (Angrep øverst, Gass til høyre, Brems nederst) */
+/* --tc-b = størrelsen på Angrep og Brems, --tc-ga = Gass (litt større). Feltet er høyere enn bredt,
+   så knappene sprer seg oppover i den ledige plassen. Krymper på lave skjermer så de ikke når toppen. */
+.tc-pad { --tc-b: min(96px, 24vh); --tc-ga: calc(var(--tc-b) * 1.12);
+  position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
+  width: calc(var(--tc-b) * 2.7); height: calc(var(--tc-b) * 2.5); pointer-events: none; }
+.tc-btn { position: absolute; width: var(--tc-b); height: var(--tc-b); border-radius: 50%; pointer-events: auto; padding: 0; letter-spacing: -0.5px;
+  font-size: calc(var(--tc-b) * 0.22); font-weight: 900; font-family: "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  background: linear-gradient(#f1f5f9, #94a3b8); color: #334155 !important; border: 3px solid rgba(255,255,255,.8) !important;
+  box-shadow: 0 5px 0 rgba(0,0,0,.35); opacity: .88; }
+.tc-x { left: calc(50% - var(--tc-b) / 2); top: 0; }
+.tc-a { right: 0; top: calc(50% - var(--tc-ga) / 2); width: var(--tc-ga); height: var(--tc-ga); background: linear-gradient(#bbf7d0, #22c55e); }
+.tc-b { left: calc(50% - var(--tc-b) / 2); bottom: 0; background: linear-gradient(#fecaca, #ef4444); }
+.tc-x { background: linear-gradient(#e9d5ff, #a855f7); }
+.tc-btn.down { transform: translateY(4px) scale(.95); box-shadow: 0 1px 0 rgba(0,0,0,.35); filter: brightness(1.15); opacity: 1; }
+
+/* pause: lite pausetegn øverst i midten */
+.tc-pause { position: absolute; top: max(6px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); pointer-events: auto;
+  width: 44px; height: 44px; padding: 5px; border-radius: 8px; background: rgba(241,245,249,.85) !important;
+  color: #475569 !important; border: 2px solid #94a3b8 !important; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.tc-pause svg { width: 100%; height: 100%; display: block; }
+.tc-menu { position: absolute; inset: 0; pointer-events: auto; display: grid; place-items: center; background: rgba(15,23,42,.6); }
+.tc-menu.hidden { display: none; }
+.tc-menu-card { background: #0f172a; border: 2px solid #334155; border-radius: 18px; padding: 18px 26px; display: flex; flex-direction: column; gap: 12px; min-width: 240px; text-align: center; }
+.tc-menu-card h2 { margin: 0 0 4px; font-size: 26px; }
+.tc-menu-card button { font-size: 20px; padding: 12px 20px; border-radius: 12px; background: #334155; }
+.tc-menu-card #tc-resume { background: #16a34a; box-shadow: 0 4px 0 #166534; }
+
+#touch.kayak .tc-slider, #touch.kayak .tc-pad { display: none; }
+
+/* fullskjerm: liten knapp ved siden av pausetegnet, og forklaring for iPhone */
+#fs-btn { position: fixed; top: max(6px, env(safe-area-inset-top)); left: 50%; margin-left: 34px; z-index: 21; width: 44px; height: 44px; padding: 8px;
+  border-radius: 8px; border: 2px solid #94a3b8; background: rgba(241,245,249,.85); color: #475569; box-shadow: 0 2px 6px rgba(0,0,0,.3);
+  touch-action: none; -webkit-tap-highlight-color: transparent; }
+#fs-btn svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+body.touch:has(#mute) #fs-btn { margin-left: 84px; }
+/* i lobbyen og på «Bli med»-siden: oppe i høyre hjørne, så tittelen synes */
+body:has(#join:not(.hidden)) #fs-btn, body.touch:has(#lobby:not(.hidden)) #fs-btn, body.touch:has(#results:not(.hidden)) #fs-btn { left: auto; margin: 0; right: max(26px, env(safe-area-inset-right)); }
+body.touch:has(#lobby:not(.hidden)) #mute, body.touch:has(#results:not(.hidden)) #mute { left: auto; margin: 0; right: calc(max(26px, env(safe-area-inset-right)) + 52px); }
+#fs-help { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(15,23,42,.75); color: #fff; }
+#fs-help > div { background: #0f172a; border: 2px solid #334155; border-radius: 18px; padding: 14px 24px; max-width: min(520px, 92vw); font-size: 16px; line-height: 1.4; }
+#fs-help h2 { margin: 0; font-size: 21px; } #fs-help ol { margin: 8px 0; padding-left: 24px; } #fs-help p { margin: 8px 0; color: #cbd5e1; font-size: 14px; }
+#fs-help button { font: inherit; font-size: 18px; color: #fff; border: 0; border-radius: 12px; background: #16a34a; padding: 10px 26px; }
+
+/* ingen forstørring: man kan rulle i lobbyen, men ikke knipe eller dobbelttrykke for å zoome */
+body.touch:has(#lobby), body.touch:has(#lobby) * { touch-action: pan-x pan-y; }
+body.touch:has(#lobby) #touch, body.touch:has(#lobby) #touch * { touch-action: none; }

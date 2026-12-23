@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Skodje Kart – kontroll</title>
+  <link rel="stylesheet" href="src/controller.css">
+  <link rel="stylesheet" href="src/touch.css">
+  <script src="vendor/peerjs.min.js"></script>
+</head>
+<body>
+  <!-- Bli med -->
+  <div id="join" class="screen">
+    <h1>Skodje Kart</h1>
+    <label>Romkode <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"></label>
+    <label>Navn <input id="name" maxlength="16" autocomplete="off" placeholder="Navnet ditt"></label>
+    <button id="join-btn">Bli med!</button>
+    <p id="join-msg"></p>
+    <a id="solo" href="./">Spill på mobilen (alene, uten PC-skjerm)</a>
+  </div>
+
+  <!-- Kontrollen -->
+  <div id="pad" class="hidden">
+    <div id="topbar">
+      <span id="me"><i id="dot"></i><b id="who">Kobler til …</b></span>
+      <span id="race-info"></span>
+    </div>
+
+    <!-- Kajakk: to store padleknapper, trykk annenhver gang -->
+    <div id="kayak" class="hidden">
+      <button id="pad-l"><b>PADLE</b><span>venstre</span></button>
+      <div id="kayak-hint">🛶 Annenhver gang!<br><small>Bare høyre = svinger mot venstre<br>Bare venstre = svinger mot høyre</small></div>
+      <button id="pad-r"><b>PADLE</b><span>høyre</span></button>
+    </div>
+
+    <div id="charpick" class="hidden"><button id="char-prev">◀</button><span>Velg figur<br><b id="char-name">…</b></span><button id="char-next">▶</button></div>
+    <div id="place"></div>
+    <button id="start" class="hidden">Start løp!</button>
+    <div id="toast"></div>
+  </div>
+
+  <div id="rotate">Snu mobilen på tvers 📱↔️</div>
+
+  <script type="module" src="src/controller.js"></script>
+</body>
+</html>

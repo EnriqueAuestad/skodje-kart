@@ -1,0 +1,60 @@
+{
+ "steder": [
+  {
+   "navn": "Skodje bedehus",
+   "lat": 62.50517,
+   "lon": 6.69157,
+   "husfarge": "#ffffff",
+   "tekst": "Skodje bedehus",
+   "vis_skilt": true
+  },
+  {
+   "navn": "Skodje rådhus",
+   "lat": 62.50536,
+   "lon": 6.68691,
+   "husfarge": "#f1f5f9",
+   "tekst": "Rådhuset",
+   "vis_skilt": true
+  },
+  {
+   "navn": "Butikken",
+   "lat": 62.50332,
+   "lon": 6.69689,
+   "husfarge": "#d1fae5",
+   "tekst": "Butikken",
+   "vis_skilt": true
+  },
+  {
+   "navn": "Den andre butikken",
+   "lat": 62.50604,
+   "lon": 6.68137,
+   "husfarge": "#fee2e2",
+   "tekst": "Butikk nr. 2",
+   "vis_skilt": true
+  },
+  {
+   "navn": "Skodje kyrkje",
+   "lat": 62.50599,
+   "lon": 6.69715,
+   "husfarge": "#ffffff",
+   "tekst": "Kyrkja",
+   "vis_skilt": true
+  },
+  {
+   "navn": "Skodje barneskule",
+   "lat": 62.50338,
+   "lon": 6.67431,
+   "husfarge": "#fde68a",
+   "tekst": "Skulen",
+   "vis_skilt": true
+  },
+  {
+   "navn": "Skodje ungdomsskule",
+   "lat": 62.50427,
+   "lon": 6.67539,
+   "husfarge": "#fde68a",
+   "tekst": "Ungdomsskulen",
+   "vis_skilt": false
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "karakterer": [
+  {
+   "id": "k1",
+   "navn": "Figur 1",
+   "har": "#d9481c",
+   "hud": "#f6d2b8",
+   "genser": "#2563eb",
+   "bilfarge": "#f97316",
+   "harstil": "lang",
+   "briller": false
+  },
+  {
+   "id": "k2",
+   "navn": "Figur 2",
+   "har": "#3f2a1d",
+   "hud": "#f1c6a5",
+   "genser": "#16a34a",
+   "bilfarge": "#22c55e",
+   "harstil": "kort",
+   "briller": true
+  },
+  {
+   "id": "k3",
+   "navn": "Figur 3",
+   "har": "#f5d76e",
+   "hud": "#f8d9c0",
+   "genser": "#db2777",
+   "bilfarge": "#ec4899",
+   "harstil": "hestehale",
+   "briller": false
+  },
+  {
+   "id": "k4",
+   "navn": "Figur 4",
+   "har": "#111827",
+   "hud": "#c68863",
+   "genser": "#f59e0b",
+   "bilfarge": "#eab308",
+   "harstil": "krøller",
+   "briller": false
+  },
+  {
+   "id": "k5",
+   "navn": "Figur 5",
+   "har": "#9ca3af",
+   "hud": "#f3cfb3",
+   "genser": "#7c3aed",
+   "bilfarge": "#8b5cf6",
+   "harstil": "skallet",
+   "briller": true
+  },
+  {
+   "id": "k6",
+   "navn": "Figur 6",
+   "har": "#7c2d12",
+   "hud": "#e8b796",
+   "genser": "#0891b2",
+   "bilfarge": "#06b6d4",
+   "harstil": "lue",
+   "luefarge": "#dc2626",
+   "briller": false
+  },
+  {
+   "id": "k7",
+   "navn": "Figur 7",
+   "har": "#b45309",
+   "hud": "#f6d2b8",
+   "genser": "#e11d48",
+   "bilfarge": "#ef4444",
+   "harstil": "lang",
+   "briller": false
+  }
+ ]
+}

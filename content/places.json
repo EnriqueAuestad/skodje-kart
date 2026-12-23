@@ -1,0 +1,91 @@
+{
+ "bedehus": {
+  "skilt": "Skodje bedehus",
+  "snarvei_skilt": "Gjennom bedehuset ⛪"
+ },
+ "butikk": {
+  "skilt": "KIWI",
+  "apningstid": "7–23",
+  "logofarge": "#22a04b"
+ },
+ "sporty": {
+  "skilt": "Sporty",
+  "undertekst": "treningssenter"
+ },
+ "skule": {
+  "skilt": "Skulen – musikktime",
+  "tavle": [
+   "G  C  D",
+   "♪ ♫ ♪"
+  ],
+  "laererinne": {
+   "har": "#6b3e26",
+   "hud": "#f6d2b8",
+   "harstil": "hestehale",
+   "kjole": "#dc2626",
+   "perlekjede": true
+  }
+ },
+ "mjol": {
+  "skilt": "Her havna 100 kilo mjøl",
+  "merke": "AXA",
+  "sekk": "HVETEMEL",
+  "mengde": "100 KG MEL"
+ },
+ "marked": {
+  "skilt": "Bondens marked"
+ },
+ "jaku": {
+  "navn": "Gode bønner",
+  "undertekst": "kaffebar",
+  "ansatte": [
+   {
+    "navn": "Giveren",
+    "har": "#3f2a1d",
+    "hud": "#f1c6a5",
+    "genser": "#111827",
+    "harstil": "kort",
+    "briller": false,
+    "forkle": "#78350f"
+   },
+   {
+    "bruk_karakter": "k1",
+    "forkle": "#78350f"
+   },
+   {
+    "navn": "Ansatt 3",
+    "har": "#f5d76e",
+    "hud": "#f8d9c0",
+    "genser": "#ffffff",
+    "harstil": "hestehale",
+    "forkle": "#78350f"
+   },
+   {
+    "navn": "Ansatt 4",
+    "har": "#111827",
+    "hud": "#c68863",
+    "genser": "#ffffff",
+    "harstil": "krøller",
+    "forkle": "#78350f"
+   },
+   {
+    "navn": "Ansatt 5",
+    "har": "#7c2d12",
+    "hud": "#f1c6a5",
+    "genser": "#ffffff",
+    "harstil": "lue",
+    "luefarge": "#16a34a",
+    "forkle": "#78350f"
+   },
+   {
+    "navn": "Ansatt 6",
+    "har": "#d6d3d1",
+    "hud": "#f6d2b8",
+    "genser": "#ffffff",
+    "harstil": "kort",
+    "briller": true,
+    "forkle": "#78350f"
+   }
+  ]
+ }
+}

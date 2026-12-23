@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Skodje Kart</title>
+  <link rel="stylesheet" href="src/style.css">
+  <link rel="stylesheet" href="src/touch.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div id="hud-title">Skodje Kart</div>
+    <div id="views"></div>
+    <canvas id="minimap" width="220" height="150"></canvas>
+    <div id="countdown"></div>
+    <div id="help" class="hidden">
+      <b>Taster</b> ←/→ eller A/D: styr · <b>Mellomrom</b>: drift · <b>E</b>: gjenstand · ↓/S: rygg ·
+      <b>R</b>: tilbake på veien · <b>Esc</b>: lobby · <b>G</b>: automatisk gass (<span id="autogas">på</span>) · <b>P</b>: justeringspanel · <b>M</b>: lyd
+    </div>
+  </div>
+
+  <div id="lobby" class="hidden"></div>
+  <div id="results" class="hidden"></div>
+  <div id="ceremony-cap" class="hidden"></div>
+  <div id="reward" class="hidden"></div>
+  <div id="tutorial" class="hidden"></div>
+  <div id="pause-pc" class="hidden"><b>Pause</b><span>Trykk «Fortsett» på mobilen, eller Esc for lobbyen</span></div>
+  <button id="mute" title="Lyd av/på (M)">🔊</button>
+
+  <div id="credits">Kart © OpenStreetMap-bidragsytere · Høyder © Kartverket</div>
+  <div id="panel" class="hidden"></div>
+
+  <div id="loading">Laster Skodje …</div>
+
+  <script src="vendor/peerjs.min.js"></script>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

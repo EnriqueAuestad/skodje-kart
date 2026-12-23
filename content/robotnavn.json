@@ -1,0 +1,396 @@
+{
+ "bokstaver": {
+  "A": {
+   "fornavn": [
+    "Anne",
+    "Arne",
+    "Astrid",
+    "Anders",
+    "Aslaug",
+    "Arvid"
+   ],
+   "ord": [
+    "Agurk",
+    "Aprikos",
+    "Akebrett",
+    "Ananas",
+    "Appelsin",
+    "Avis",
+    "Andedam",
+    "Askeladd"
+   ]
+  },
+  "B": {
+   "fornavn": [
+    "Beate",
+    "Bjarne",
+    "Berit",
+    "Birger",
+    "Bente",
+    "Bård"
+   ],
+   "ord": [
+    "Brunost",
+    "Bolle",
+    "Badeand",
+    "Brødskive",
+    "Bobil",
+    "Barnålstre",
+    "Bestikk",
+    "Bunad"
+   ]
+  },
+  "D": {
+   "fornavn": [
+    "Dagny",
+    "Dagfinn",
+    "Dorthe",
+    "Didrik",
+    "Dag"
+   ],
+   "ord": [
+    "Dørmatte",
+    "Drops",
+    "Dusjhette",
+    "Drivhus",
+    "Dundyne",
+    "Dorull"
+   ]
+  },
+  "E": {
+   "fornavn": [
+    "Else",
+    "Einar",
+    "Eli",
+    "Erling",
+    "Edel",
+    "Egil"
+   ],
+   "ord": [
+    "Eplekake",
+    "Elgstek",
+    "Ertesuppe",
+    "Eggeglass",
+    "Edderkopp",
+    "Ekspressbuss"
+   ]
+  },
+  "F": {
+   "fornavn": [
+    "Frode",
+    "Frida",
+    "Finn",
+    "Frøydis",
+    "Fredrik"
+   ],
+   "ord": [
+    "Fiskekake",
+    "Flatbrød",
+    "Fårikål",
+    "Flaggstang",
+    "Fjellsko",
+    "Fløyte",
+    "Fleecejakke"
+   ]
+  },
+  "G": {
+   "fornavn": [
+    "Gunnar",
+    "Gerd",
+    "Geir",
+    "Grete",
+    "Guro",
+    "Gaute"
+   ],
+   "ord": [
+    "Gulost",
+    "Gressklipper",
+    "Gulrot",
+    "Gummistøvel",
+    "Grandiosa",
+    "Grillpølse",
+    "Gapahuk"
+   ]
+  },
+  "H": {
+   "fornavn": [
+    "Harald",
+    "Hilde",
+    "Håkon",
+    "Hege",
+    "Halvor",
+    "Helga"
+   ],
+   "ord": [
+    "Havregrøt",
+    "Hengekøye",
+    "Hyttetur",
+    "Høyball",
+    "Hårføner",
+    "Hagenisse",
+    "Hodelykt"
+   ]
+  },
+  "I": {
+   "fornavn": [
+    "Ingrid",
+    "Ivar",
+    "Inger",
+    "Isak",
+    "Idun"
+   ],
+   "ord": [
+    "Iskrem",
+    "Isskrape",
+    "Ispinne",
+    "Istapp",
+    "Isbjørn",
+    "Innebandy"
+   ]
+  },
+  "J": {
+   "fornavn": [
+    "Jorunn",
+    "Jens",
+    "Janne",
+    "Jostein",
+    "Jarle"
+   ],
+   "ord": [
+    "Julebrus",
+    "Jordbær",
+    "Joggesko",
+    "Jekketralle",
+    "Julenek",
+    "Jernbane"
+   ]
+  },
+  "K": {
+   "fornavn": [
+    "Kari",
+    "Knut",
+    "Kjersti",
+    "Kåre",
+    "Kristin",
+    "Kjell"
+   ],
+   "ord": [
+    "Kanelbolle",
+    "Kvikklunsj",
+    "Kaffekopp",
+    "Kålrot",
+    "Kumlokk",
+    "Klesklype",
+    "Krumkake"
+   ]
+  },
+  "L": {
+   "fornavn": [
+    "Lars",
+    "Liv",
+    "Leif",
+    "Lise",
+    "Ludvig",
+    "Laila"
+   ],
+   "ord": [
+    "Lefse",
+    "Lapskaus",
+    "Leverpostei",
+    "Lusekofte",
+    "Langrenn",
+    "Lommelykt",
+    "Lakris"
+   ]
+  },
+  "M": {
+   "fornavn": [
+    "Magne",
+    "Marit",
+    "Morten",
+    "Mona",
+    "Mads",
+    "Målfrid"
+   ],
+   "ord": [
+    "Makrell",
+    "Matpakke",
+    "Melkekartong",
+    "Multekrem",
+    "Myggnett",
+    "Mopedbil",
+    "Mariekjeks"
+   ]
+  },
+  "N": {
+   "fornavn": [
+    "Nils",
+    "Nina",
+    "Norunn",
+    "Njål",
+    "Nora"
+   ],
+   "ord": [
+    "Nugatti",
+    "Nisselue",
+    "Nøttemiks",
+    "Nistepakke",
+    "Nattbuss",
+    "Neseplaster"
+   ]
+  },
+  "O": {
+   "fornavn": [
+    "Ola",
+    "Oddny",
+    "Olaug",
+    "Oskar",
+    "Odd"
+   ],
+   "ord": [
+    "Ostehøvel",
+    "Ostepop",
+    "Ostekake",
+    "Ordbok",
+    "Omelett",
+    "Oppvask"
+   ]
+  },
+  "P": {
+   "fornavn": [
+    "Per",
+    "Petra",
+    "Pål",
+    "Pernille",
+    "Peder"
+   ],
+   "ord": [
+    "Pannekake",
+    "Potetgull",
+    "Pølsebrød",
+    "Pinnekjøtt",
+    "Paraply",
+    "Pulverheks",
+    "Pepperkake"
+   ]
+  },
+  "R": {
+   "fornavn": [
+    "Ragnhild",
+    "Rolf",
+    "Randi",
+    "Roar",
+    "Reidun",
+    "Rune"
+   ],
+   "ord": [
+    "Raspeball",
+    "Rømmegrøt",
+    "Regnjakke",
+    "Rundstykke",
+    "Rullebrett",
+    "Rabarbra",
+    "Rosin"
+   ]
+  },
+  "S": {
+   "fornavn": [
+    "Solveig",
+    "Svein",
+    "Sigrid",
+    "Sverre",
+    "Silje",
+    "Steinar"
+   ],
+   "ord": [
+    "Sveler",
+    "Skolebolle",
+    "Spekeskinke",
+    "Stillongs",
+    "Sparkstøtting",
+    "Smørbukk",
+    "Syltetøy"
+   ]
+  },
+  "T": {
+   "fornavn": [
+    "Truls",
+    "Turid",
+    "Tore",
+    "Trine",
+    "Tormod",
+    "Torill"
+   ],
+   "ord": [
+    "Trugekurs",
+    "Tacofredag",
+    "Tyttebær",
+    "Tursekk",
+    "Tannkrem",
+    "Tørrfisk",
+    "Trillebår"
+   ]
+  },
+  "U": {
+   "fornavn": [
+    "Ulf",
+    "Unni",
+    "Una",
+    "Ulrik"
+   ],
+   "ord": [
+    "Ullsokk",
+    "Ulltrøye",
+    "Ukeplan",
+    "Utedo",
+    "Underbukse"
+   ]
+  },
+  "V": {
+   "fornavn": [
+    "Vidar",
+    "Vigdis",
+    "Viggo",
+    "Vibeke",
+    "Vegard"
+   ],
+   "ord": [
+    "Vaffel",
+    "Vannmelon",
+    "Vedovn",
+    "Votter",
+    "Varmepumpe",
+    "Vaskebøtte",
+    "Verktøykasse"
+   ]
+  },
+  "Å": {
+   "fornavn": [
+    "Åse",
+    "Åge",
+    "Åshild",
+    "Åsmund"
+   ],
+   "ord": [
+    "Åkerbær",
+    "Åttekant",
+    "Åpningstid",
+    "Åregaffel"
+   ]
+  },
+  "Ø": {
+   "fornavn": [
+    "Øystein",
+    "Øyvind",
+    "Øydis",
+    "Ørjan"
+   ],
+   "ord": [
+    "Ørret",
+    "Øsekar",
+    "Østers",
+    "Øreklokke"
+   ]
+  }
+ }
+}

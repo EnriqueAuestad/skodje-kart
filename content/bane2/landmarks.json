@@ -1,0 +1,26 @@
+{
+ "steder": [
+  {
+   "navn": "Berg vest",
+   "lat": 62.50492,
+   "lon": 6.6669,
+   "tekst": "Berg vest",
+   "vis_skilt": true,
+   "modell": "bergvest"
+  },
+  {
+   "navn": "Nihusen",
+   "lat": 62.51732,
+   "lon": 6.66715,
+   "tekst": "Nihusen 436 moh",
+   "vis_skilt": true
+  },
+  {
+   "navn": "Bakkebukta",
+   "lat": 62.50353,
+   "lon": 6.64339,
+   "tekst": "Bakkebukta",
+   "vis_skilt": true
+  }
+ ]
+}
