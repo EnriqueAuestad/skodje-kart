@@ -47,6 +47,14 @@
 .tc-menu-card #tc-resume { background: #16a34a; box-shadow: 0 4px 0 #166534; }
 
 #touch.kayak .tc-slider, #touch.kayak .tc-pad { display: none; }
+/* kajakk når spillet kjøres på mobilen: én stor knapp på hver side, med vannet synlig i midten */
+.tc-paddles { display: none; }
+#touch.paddles .tc-paddles { display: block; }
+.tc-paddles button { position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); width: 30vw; height: 47vh; border-radius: 28px; pointer-events: auto;
+  background: rgba(14,165,233,.62); border: 3px solid rgba(255,255,255,.75) !important; box-shadow: 0 6px 0 rgba(3,105,161,.7); font-size: clamp(24px, 8vh, 44px) !important; font-weight: 900 !important; }
+.tc-paddles button:first-child { left: max(12px, env(safe-area-inset-left)); } .tc-paddles button:last-child { right: max(12px, env(safe-area-inset-right)); }
+.tc-paddles b, .tc-paddles span { display: block; pointer-events: none; } .tc-paddles span { font-size: .5em; font-weight: 600; }
+.tc-paddles button.down { transform: translateY(5px); box-shadow: 0 1px 0 rgba(3,105,161,.7); background: rgba(56,189,248,.85); }
 
 /* fullskjerm: liten knapp ved siden av pausetegnet, og forklaring for iPhone */
 #fs-btn { position: fixed; top: max(6px, env(safe-area-inset-top)); left: 50%; margin-left: 34px; z-index: 21; width: 44px; height: 44px; padding: 8px;

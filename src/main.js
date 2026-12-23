@@ -58,8 +58,7 @@ sun.position.set(-200, 300, 120); scene.add(sun);
 // banen: fra adressen (?bane=berg), ellers det som ble valgt i lobbyen sist
 const BANER = (await (await fetch('content/baner.json', { cache: 'no-store' })).json()).baner;
 const urlBane = new URLSearchParams(location.search).get('bane');
-const BANE = BANER.find((b) => b.id === urlBane) || BANER.find((b) => b.id === gameSettings.bane) || BANER[0];
-gameSettings.bane = BANE.id;
+const BANE = BANER.find((b) => b.id === urlBane) || BANER.find((b) => b.id === gameSettings.baneValg) || BANER[0]; // den første i baner.json er standard
 const world = await loadWorld(scene, BANE);
 const { track } = world;
 track.collider = world.collider;
@@ -165,7 +164,7 @@ const lobby = new Lobby($('lobby'), roster, {
   // ny bane: husk valget og last spillet på nytt (mobilene kobler seg til igjen av seg selv)
   setBane: (id) => {
     if (id === BANE.id) return;
-    gameSettings.bane = id; saveSettings();
+    gameSettings.baneValg = id; saveSettings();
     const u = new URL(location.href); u.searchParams.delete('bane'); location.href = u.href;
   },
   settings: () => gameSettings,
@@ -301,7 +300,7 @@ function startRace() {
   signs.setLap(1);
   music?.stop(); music = backgroundMusic(0.18);
   mode = 'race'; setPaused(false);
-  touchCtl?.show();
+  touchCtl?.setKayak(false); touchCtl?.show();
   lobby.hide();
   document.activeElement?.blur?.();
   $('hud').classList.remove('hidden');
@@ -404,7 +403,7 @@ function makeHud(label, color, keysHelp, total) {
     <div class="p-caf">KOFFEINSJOKK!</div>
     <div class="p-secret"></div>
     <div class="p-wrong">Feil vei!</div>
-    <div class="p-kajakk">🛶 PADLE! <span>${total > 1 ? '' : '← → '}annenhver</span></div>
+    <div class="p-kajakk">🛶 PADLE! <span>${total > 1 || SOLO ? '' : '← → '}annenhver</span></div>
     <div class="p-finish"><b>MÅL!</b><span class="p-ftime"></span></div>
     ${keysHelp ? `<div class="p-keys">${keysHelp}</div>` : ''}`;
   $('views').append(d);
@@ -446,6 +445,7 @@ function updateHud() {
     e.wrong.classList.toggle('show', r.wrongWay > 1);
     // kajakk: vis padlebeskjeden de første sekundene i vannet
     if (k.inWater) k.waterT = (k.waterT || 0) + 1 / 60; else k.waterT = 0;
+    if (p.kind === 'touch') touchCtl.setKayak(k.inWater && !r.finished, true); // to store padleknapper
     e.kajakk.classList.toggle('show', k.inWater && k.waterT < 4 && race.state !== 'countdown');
     e.finish.classList.toggle('show', r.finished);
     if (r.finished) e.ftime.textContent = fmtTime(r.finishTime);

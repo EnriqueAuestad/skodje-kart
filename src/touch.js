@@ -32,13 +32,16 @@ export class TouchInput {
     this.kind = 'touch';
     this.steer = 0; this.gas = false; this.brake = false; this.attack = false;
     this.prevL = false; this.prevR = false;
+    this.padL = 0; this.padR = 0; // trykk på de store padleknappene som ikke er brukt ennå
   }
   read() {
     // kajakk: glidebryteren helt ut til en side = ett padletak
     const kl = k('ArrowLeft', 'KeyA'), kr = k('ArrowRight', 'KeyD');
     const steer = this.steer || (kr ? 1 : 0) - (kl ? 1 : 0);
     const L = steer < -0.55, R = steer > 0.55;
-    const pl = L && !this.prevL, pr = R && !this.prevR;
+    const pl = (L && !this.prevL) || this.padL > 0, pr = (R && !this.prevR) || this.padR > 0;
+    if (this.padL > 0) this.padL--;
+    if (this.padR > 0) this.padR--;
     this.prevL = L; this.prevR = R;
     const gas = this.gas || k('ArrowUp', 'KeyW', 'Space');
     const brake = this.brake || k('ArrowDown', 'KeyS');
@@ -67,6 +70,10 @@ export class TouchControls {
         <button class="tc-btn tc-a" data-k="gas">Gass</button>
         <button class="tc-btn tc-b" data-k="brake">Brems</button>
       </div>
+      <div class="tc-paddles">
+        <button data-pad="padL"><b>PADLE</b><span>venstre</span></button>
+        <button data-pad="padR"><b>PADLE</b><span>høyre</span></button>
+      </div>
       <button class="tc-pause" id="tc-pause" title="Pause">${PAUSE_ICON}</button>
       <div class="tc-menu hidden" id="tc-menu">
         <div class="tc-menu-card">
@@ -78,6 +85,10 @@ export class TouchControls {
     document.body.append(el);
     this.#slider();
     for (const b of el.querySelectorAll('.tc-btn')) this.#hold(b, b.dataset.k);
+    for (const b of el.querySelectorAll('[data-pad]')) {
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.input[b.dataset.pad]++; b.classList.add('down'); navigator.vibrate?.(12); });
+      for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, () => b.classList.remove('down'));
+    }
     el.querySelector('#tc-pause').addEventListener('click', () => this.pause());
     el.querySelector('#tc-resume').addEventListener('click', () => this.resume());
     el.querySelector('#tc-lobby').addEventListener('click', () => { this.#closeMenu(); actions.toLobby(); });
@@ -94,13 +105,18 @@ export class TouchControls {
     if (on) this.#release();
     this.el.querySelector('#tc-menu').classList.toggle('hidden', !on);
   }
-  /** Kajakk på kontrollsiden: skjul glidebryter og knapper (padleknappene tar over), behold pause. */
-  setKayak(on) { this.el.classList.toggle('kayak', on); if (on) this.#release(); }
+  /** Kajakk: skjul glidebryter og knapper, behold pause. paddles = vis to store padleknapper oppå spillbildet (kontrollsiden har sine egne). */
+  setKayak(on, paddles = false) {
+    if (on === this.el.classList.contains('kayak')) return;
+    this.el.classList.toggle('kayak', on); this.el.classList.toggle('paddles', on && paddles);
+    this.#release();
+  }
   #closeMenu() { this.el.querySelector('#tc-menu').classList.add('hidden'); }
 
   #release() {
     const i = this.input;
-    i.steer = 0; i.gas = false; i.brake = false; i.attack = false;
+    i.steer = 0; i.gas = false; i.brake = false; i.attack = false; i.padL = 0; i.padR = 0;
+    this.sliderId = null; this.el.querySelector('#tc-slider').classList.remove('on'); // glidebryteren kan ellers låse seg når den skjules under tommelen
     this.el.querySelector('#tc-knob').style.transform = 'translateX(0)';
     this.el.querySelectorAll('.tc-btn.down').forEach((b) => b.classList.remove('down'));
   }
@@ -108,26 +124,26 @@ export class TouchControls {
   // venstre: glidebryter. Tommelen kan sette seg ned hvor som helst i feltet og dra til sidene.
   #slider() {
     const zone = this.el.querySelector('#tc-slider'), knob = this.el.querySelector('#tc-knob');
-    let id = null, startX = 0;
+    this.sliderId = null; let startX = 0;
     const set = (v) => {
       this.input.steer = Math.max(-1, Math.min(1, v));
       const half = zone.querySelector('.tc-track').clientWidth / 2 - knob.clientWidth / 2;
       knob.style.transform = `translateX(${this.input.steer * half}px)`;
     };
     zone.addEventListener('pointerdown', (e) => {
-      if (id !== null) return;
-      e.preventDefault(); id = e.pointerId; startX = e.clientX;
-      try { zone.setPointerCapture(id); } catch { /* ok */ }
+      if (this.sliderId !== null) return;
+      e.preventDefault(); this.sliderId = e.pointerId; startX = e.clientX;
+      try { zone.setPointerCapture(e.pointerId); } catch { /* ok */ }
       zone.classList.add('on');
     });
     zone.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== id) return;
+      if (e.pointerId !== this.sliderId) return;
       const half = zone.querySelector('.tc-track').clientWidth / 2 - knob.clientWidth / 2;
       set((e.clientX - startX) / Math.max(40, half));
     });
     const end = (e) => {
-      if (e.pointerId !== id) return;
-      id = null; zone.classList.remove('on');
+      if (e.pointerId !== this.sliderId) return;
+      this.sliderId = null; zone.classList.remove('on');
       knob.classList.add('back'); set(0); // tilbake til midten = rett frem
       setTimeout(() => knob.classList.remove('back'), 160);
     };

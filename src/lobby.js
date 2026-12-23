@@ -15,6 +15,7 @@ export class Lobby {
       <div class="lb-card">
         <button class="lb-help" id="lb-help" title="Veiledning">?</button>
         <h1>Skodje Kart</h1>
+        <button class="lb-flere" id="lb-flere">👥 Slik spiller dere sammen</button>
         <div class="lb-cols">
           <div class="lb-col">
             <h2>🖥️ Spill på PC</h2>
@@ -65,6 +66,7 @@ export class Lobby {
     el.querySelector('#lb-add-kb').onclick = () => actions.addKeyboard();
     el.querySelector('#lb-start').onclick = () => actions.start();
     el.querySelector('#lb-help').onclick = () => actions.help();
+    el.querySelector('#lb-flere').onclick = () => showMultiplayerHelp();
     el.querySelector('#lb-secrets').onclick = (e) => {
       if (e.target.id === 'lb-reward') actions.showReward();
       if (e.target.id === 'lb-reset') actions.resetSecrets();
@@ -169,6 +171,29 @@ export class Lobby {
 
   show() { this.el.classList.remove('hidden'); this.refresh(); }
   hide() { this.el.classList.add('hidden'); }
+}
+
+/** Forklaring på flerspiller: vises oppå lobbyen, både på PC og mobil. */
+function showMultiplayerHelp() {
+  const d = document.createElement('div');
+  d.id = 'mp-help';
+  d.innerHTML = `<div class="mp-card">
+    <h2>👥 Slik spiller dere sammen</h2>
+    <p>Opptil ${MAX_PLAYERS} spillere på samme skjerm. PC-en viser løpet, og mobilene er ratt.</p>
+    <ol>
+      <li><b>Åpne spillet på en PC.</b> Koble den gjerne til en TV, så alle ser godt.</li>
+      <li><b>Skann QR-koden</b> på PC-skjermen med mobilkameraet. Alle skanner den samme koden, og mobilene bør være på samme wifi som PC-en.</li>
+      <li><b>Skriv navnet ditt</b> og trykk «Bli med!». Velg figur med ◀ ▶.</li>
+      <li><b>Trykk «Start løp»</b> når alle er med. Skjermen deles, så hver spiller får sin egen rute.</li>
+      <li><b>Hold mobilen på tvers.</b> Venstre tommel svinger, høyre tommel har Gass, Brems og Angrep. Ved vannet kommer to store padleknapper: trykk annenhver gang.</li>
+    </ol>
+    <p><b>Uten mobil:</b> To kan dele tastaturet på PC-en, og håndkontroller virker også.</p>
+    <p><b>Alene:</b> Åpne spillet rett på mobilen. Da kjører du mot robotene, og man kan ikke møte andre mobiler.</p>
+    <button>Skjønner!</button></div>`;
+  d.addEventListener('click', (e) => { if (e.target === d || e.target.tagName === 'BUTTON') d.remove(); });
+  d.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') d.remove(); }); // Enter skal ikke starte løpet
+  document.body.append(d);
+  d.querySelector('button').focus({ preventScroll: true });
 }
 
 const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

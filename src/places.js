@@ -314,10 +314,6 @@ function signTex(text, sub, { bg = '#ffffff', fg = '#1e3a8a', border = '#1e3a8a'
     if (sub) { g.font = `italic 28px "Trebuchet MS", sans-serif`; g.fillText(sub, w / 2, h * 0.78); }
   });
 }
-function signSprite(text, scale = 1) {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: signTex(text), depthWrite: false }));
-  s.scale.set(12 * scale, 3 * scale, 1); return s;
-}
 function textPlane(tex, w, h) {
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }));
 }
@@ -326,21 +322,6 @@ const roundTex = canvasTex(64, 64, (g) => {
   gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.6, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
 });
-
-/** Butikklogoen: grønne, tykke bokstaver med et blad over siste bokstav og åpningstid ved siden av. */
-function shopLogoTex(cfg = {}) {
-  const name = cfg.skilt || 'KIWI', hours = cfg.apningstid || '7–23', green = cfg.logofarge || '#22a04b';
-  return canvasTex(512, 96, (c, w, h) => {
-    c.clearRect(0, 0, w, h); c.textBaseline = 'alphabetic';
-    c.font = 'italic 900 70px "Arial Black", "Trebuchet MS", sans-serif';
-    c.lineJoin = 'round'; c.strokeStyle = '#ffffff'; c.lineWidth = 6; c.strokeText(name, 12, 76);
-    c.fillStyle = green; c.fillText(name, 12, 76);
-    const tw = c.measureText(name).width;
-    // lite blad over enden av navnet
-    c.save(); c.translate(12 + tw - 8, 14); c.rotate(-0.6); c.beginPath(); c.ellipse(0, 0, 13, 6, 0, 0, Math.PI * 2); c.fill(); c.restore();
-    c.font = 'bold 40px "Trebuchet MS", sans-serif'; c.fillText(hours, 12 + tw + 18, 74);
-  });
-}
 
 /** Stående person: sjåførfiguren med bein, evt. kjole, perlekjede og forkle. */
 export function makePerson(ch, { scale = 1 } = {}) {
@@ -720,9 +701,6 @@ export class Places {
       const xc = e * (W / 2 + 0.3 + WING / 2), zc = e * ((L - 2) / 2 + 0.08); // seeren sin høyre = +e·x
       box(0.18, 1.5, 0.08, toon('#ffffff'), xc, 3.45, zc);
       box(0.9, 0.18, 0.08, toon('#ffffff'), xc, 3.75, zc);
-      // navnet på takoppbygget
-      const sg = textPlane(signTex(this.cfg.bedehus?.skilt || 'Bedehuset'), 5, 1.25);
-      sg.position.set(0, H + 1.1, e * ((L - 6) / 2 + 0.03)); sg.rotation.y = e > 0 ? 0 : Math.PI; g.add(sg);
       // blomsterkasse ved inngangen
       const pot = box(1.0, 0.5, 0.6, toon('#f5f5f4'), -e * 6.2, 0.25, zf + e * 1.0);
       const plant = new THREE.Mesh(new THREE.IcosahedronGeometry(0.45, 0), toon('#4d7c0f')); plant.position.set(0, 0.55, 0); pot.add(plant);
@@ -775,7 +753,7 @@ export class Places {
     };
     ribbon(4, B.s0 - L / 2); ribbon(B.s0 + L / 2, cl - 4);
     // skilt ved avkjørselen
-    this.#forkSign(B.i, a, B.poly.segs[0].ux, B.poly.segs[0].uz, this.cfg.bedehus?.snarvei_skilt || 'Snarvei gjennom bedehuset');
+    this.#forkSign(B.i, a, B.poly.segs[0].ux, B.poly.segs[0].uz);
 
     // snarveien regnes som vei, og vi vet når noen er inne i huset
     this.short = { poly: B.poly, s0: B.s0, L };
@@ -853,10 +831,6 @@ export class Places {
       box(3.2, 2.6, 0.08, toon('#1f2937'), ex, 2.3, fz + 0.01);
       for (let i = 0; i < 4; i++) box(4.5, 0.22, 0.5, toon('#9ca3af'), ex, 0.11 + i * 0.22, fz + 2.0 - i * 0.45);
       for (const s of [-1, 1]) box(0.08, 0.9, 2.0, toon('#4b5563'), ex + s * 2.2, 1.4, fz + 1.2);
-      // skilt på hjørnet (tekst fra content/places.json)
-      const st = this.cfg.sporty || {};
-      const sign = textPlane(signTex(st.skilt || 'Sporty', st.undertekst || 'treningssenter', { bg: '#ffffff', fg: '#b91c1c', border: '#b91c1c' }), 4.4, 1.1);
-      sign.position.set(Wd / 2 - 3, 5.3, fz + 0.25); g.add(sign);
     }
     // kollisjon: fire vegger rundt huset
     const c = (x, z) => F(h.lx + x * cs + z * sn, h.lz - x * sn + z * cs); // g-koordinater -> bedehus-lokal -> verden
@@ -894,10 +868,6 @@ export class Places {
     const arch = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.9, 16, 1, false, -Math.PI / 2, Math.PI), toon('#e5e7eb'));
     arch.rotation.z = Math.PI / 2; arch.rotation.y = Math.PI / 2; arch.position.set(-1.6, 3.0, fz + 0.45); g.add(arch);
     box(1.8, 0.5, 1.2, stone, -1.6, 0.25, fz + 0.7);         // trappetrinn
-    // skilt på veggen: grønn tekst
-    const sign = shopLogoTex(cfg);
-    const sp = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.2), new THREE.MeshBasicMaterial({ map: sign, transparent: true }));
-    sp.position.set(2.4, 3.35, fz + 0.12); g.add(sp);
     // valmtak, med et ark (gavl) mot veien til venstre og en kvist til høyre
     const rg = new THREE.CylinderGeometry(0.3, 0.7071, 1, 4, 1); rg.rotateY(Math.PI / 4);
     const roof = new THREE.Mesh(rg, roofMat); roof.scale.set(W + 1.2, 3.2, D + 1.2); roof.position.y = 0.5 + top + 1.6; g.add(roof);
@@ -931,8 +901,6 @@ export class Places {
     for (const x of [B.w * 0.1, B.w * 0.25]) sbox(1.4, 1.2, 0.1, glass, x, 1.9, sf + 0.06);
     sbox(3.2, 2.8, 0.1, toon('#d1d5db'), B.w / 2 - 2.5, 1.4, sf + 0.06);                  // varelevering (port)
     sbox(2.2, 1.6, 0.8, toon('#9ca3af'), E + 4.6, 0.8, sf + 0.6);                          // pantestasjon
-    const st = shopLogoTex(cfg);
-    const stp = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.05), new THREE.MeshBasicMaterial({ map: st, transparent: true })); stp.position.set(E, 4.4, sf - 0.08); sg.add(stp);
     // parkeringsplass med hvite striper og et par biler
     const lw = B.lx1 - B.lx0, ld = B.lz1 - B.lz0, lcx = (B.lx0 + B.lx1) / 2, lcz = (B.lz0 + B.lz1) / 2;
     const lot = new THREE.Mesh(new THREE.PlaneGeometry(lw + 2, ld + 1), toon('#6b7280'));
@@ -1069,9 +1037,6 @@ export class Places {
       box(g, 0.1, 0.16, DZ * 2 + 0.45, frame, -DX - 0.25, 0.16 + H + 0.14, 0);       // takkant mot veien
       box(g, 0.42, 0.06, 1.5, toon('#8b6b4a'), DX - 0.3, 0.62, 0.45);                // benken
       for (const z of [-0.2, 1.1]) box(g, 0.05, 0.45, 0.05, frame, DX - 0.3, 0.38, z);
-      const sign = textPlane(signTex(B.name || 'Berg vest', null, { bg: '#f8fafc', fg: '#111827', border: '#1f2937' }), 1.9, 0.48);
-      sign.position.set(-DX - 0.32, 0.16 + H + 0.45, 0); sign.rotation.y = -Math.PI / 2; g.add(sign);
-      const back = sign.clone(); back.rotation.y = Math.PI / 2; back.position.x += 0.02; g.add(back);
       for (const z of [-1, 1]) { const w = g.F(0, z); this.#addCircle(w.x, w.z, 1.15); }
     }
 
@@ -1547,15 +1512,12 @@ export class Places {
           }
         }
       }
-      // navneskilt midt på
-      const mid = { x: a.x + ux * cl / 2 - uz * 7.5, z: a.z + uz * cl / 2 + ux * 7.5 };
-      const ns = signSprite(sc.name, 0.45); ns.position.set(mid.x, this.#y(mid.x, mid.z) + 2.6, mid.z); this.root.add(ns);
-      this.#forkSign(sc.i, a, ux, uz, sc.name);
+      this.#forkSign(sc.i, a, ux, uz);
     }
   }
 
   /** Stort skilt med pil ved avkjørselen til en snarvei, så man ser den i tide. */
-  #forkSign(i, a, ux, uz, text) {
+  #forkSign(i, a, ux, uz) {
     const tr = this.track, n = tr.count;
     const j = (i - 28 + n) % n, p = tr.samples[j], t = tr.tangents[j];
     // hvilken side av veien går snarveien ut til?
@@ -1563,7 +1525,7 @@ export class Places {
     const arrow = side > 0 ? '➜' : '⬅';
     const lat = side * (tr.halfWidth + 2.2);
     const x = p.x - t.z * lat, z = p.z + t.x * lat;
-    const tex = signTex(side > 0 ? `${text} ${arrow}` : `${arrow} ${text}`, 'Snarvei', { bg: '#facc15', fg: '#111827', border: '#111827' });
+    const tex = signTex(side > 0 ? `Snarvei ${arrow}` : `${arrow} Snarvei`, null, { bg: '#facc15', fg: '#111827', border: '#111827' });
     const g = new THREE.Group();
     const board = textPlane(tex, 6.4, 1.6); board.position.y = 3.1;
     const back = board.clone(); back.rotation.y = Math.PI;
@@ -1625,7 +1587,6 @@ export class Places {
       this.animated.push({ obj: p, kind: 'pupil', guitar: gt, head: d.userData.head, ph: k * 0.7 });
       k++;
     }
-    const sg = signSprite(this.cfg.skule?.skilt || 'Skulen', 0.7); sg.position.set(0, 5, 3); g.add(sg);
     this.schoolPos = { x: P.x, z: P.z };
   }
 
@@ -1675,8 +1636,6 @@ export class Places {
     const heap = new THREE.Mesh(new THREE.SphereGeometry(1.4, 14, 10), toon('#ffffff')); heap.scale.set(1.4, 0.32, 1); heap.position.set(0.6, 0.05, 1.3); g.add(heap);
     g.scale.setScalar(1.7); this.root.add(g);
     this.#addCircle(s.x, s.z, 2.3);
-    const sg = signSprite(this.cfg.mjol?.skilt || 'Mjøl', 0.6); const so = pt(P.i0 + 50, P.side * 13);
-    sg.position.set(so.x, this.#y(so.x, so.z) + 4, so.z); this.root.add(sg);
     // mjølflekker på veien
     const patchMat = new THREE.MeshBasicMaterial({ color: 0xffffff, map: roundTex, transparent: true, opacity: 0.95, depthWrite: false });
     for (let i = P.i0; i <= P.i1; i += 3) {
@@ -1808,7 +1767,6 @@ export class Places {
       person.position.set(-1.1, 0, -2.75 + i * 1.1); person.rotation.y = -Math.PI / 2; bar.add(person);
       this.animated.push({ obj: person, kind: 'staff', ph: i, baseY: 0 });
     });
-    const bs = signSprite(`☕ ${name}`, 0.5); bs.position.set(0, 5.4, 0); bar.add(bs);
     this.finishPos = { x: p.x, y: p.y, z: p.z };
   }
 

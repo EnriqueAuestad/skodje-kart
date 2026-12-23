@@ -163,29 +163,10 @@ function applyLandmarks(scene, steder, buildings, fromLatLon, hf, track, plan) {
     }
     if (best && s.husfarge) best.color = s.husfarge;
     if (best && best.h < 7) best.h = 7;
-    const where = best || { x, z, h: 4 };
-    if (s.vis_skilt !== false && !plan.ownSign(s)) {
-      const sign = makeSign(s.tekst || s.navn);
-      sign.position.set(where.x, hf.at(where.x, where.z) + where.h + 5, where.z);
-      scene.add(sign);
-    }
+    const where = best || { x, z }; // (ingen navneskilt: fjernet etter ønske)
     placed.push({ ...s, x: where.x, z: where.z, building: best });
   }
   return placed;
-}
-
-function makeSign(text) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
-  const g = c.getContext('2d');
-  g.fillStyle = 'rgba(255,255,255,.92)'; g.strokeStyle = '#1e3a8a'; g.lineWidth = 8;
-  g.beginPath(); g.roundRect(6, 6, 500, 116, 28); g.fill(); g.stroke();
-  g.fillStyle = '#1e3a8a'; g.font = 'bold 54px "Trebuchet MS", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  let size = 54; while (g.measureText(text).width > 470 && size > 20) { size -= 4; g.font = `bold ${size}px "Trebuchet MS", sans-serif`; }
-  g.fillText(text, 256, 66);
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false }));
-  s.scale.set(16, 4, 1);
-  return s;
 }
 
 function buildBuildings(scene, buildings, hf) {

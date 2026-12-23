@@ -288,3 +288,11 @@ body.touch .lb-start { margin-right: 0; position: sticky; bottom: 10px; z-index:
 .phud:not(.compact) .p-name { display: flex; }
 body.touch .p-name { left: 18px; top: 12px; transform: none; }
 body.touch .lb-players { grid-template-columns: minmax(0, 420px); }
+
+/* forklaring på flerspiller */
+.lb-flere { display: block; margin: 0 auto 12px; font: inherit; font-size: 17px; padding: 9px 18px; border: 0; border-radius: 12px; background: #7c3aed; color: #fff; cursor: pointer; box-shadow: 0 4px 0 #4c1d95; }
+#mp-help { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(15,23,42,.8); color: #fff; }
+.mp-card { background: #0f172a; border: 2px solid #334155; border-radius: 20px; padding: 18px 28px; width: min(640px, 94vw); max-height: 94vh; overflow-y: auto; box-sizing: border-box; font-size: 17px; line-height: 1.45; }
+.mp-card h2 { margin: 0 0 6px; } .mp-card p { margin: 8px 0; color: #cbd5e1; } .mp-card ol { margin: 8px 0; padding-left: 26px; } .mp-card li { margin: 7px 0; }
+.mp-card button { display: block; margin: 12px auto 0; font: inherit; font-size: 19px; color: #fff; border: 0; border-radius: 12px; background: #16a34a; padding: 10px 30px; cursor: pointer; }
+@media (max-height: 420px) { .mp-card { font-size: 14px; padding: 10px 18px; } }

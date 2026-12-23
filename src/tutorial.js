@@ -40,7 +40,7 @@ const STEPS_PC = [
 const STEPS_MOBIL = [
   { tekst: 'Hei, og velkommen til Skodje! Jeg skal vise deg hvordan du styrer. Det tar bare tre små steg.', bilde: '<div class="tu-big">🏁</div>' },
   { tekst: '1. Hold mobilen på tvers. Dra venstre tommel til sidene for å svinge. Slipper du, kjører bilen rett frem.', bilde: CTL },
-  { tekst: '2. Hold inne Gass med høyre tommel for å kjøre. Brems stopper bilen, og holder du den inne, rygger du.', bilde: CTL },
+  { tekst: '2. Hold inne Gass med høyre tommel for å kjøre. Brems stopper bilen, og holder du den inne, rygger du. Ved vannet kommer to store padleknapper: trykk annenhver gang.', bilde: CTL },
   { tekst: '3. Kjør gjennom boksene med spørsmålstegn, og trykk Angrep for å bruke det du får. Lykke til! Bare plasseringen teller.', bilde: '<div class="tu-big">❓</div>', last: true },
 ];
 const STEPS = isTouchDevice() ? STEPS_MOBIL : STEPS_PC;
