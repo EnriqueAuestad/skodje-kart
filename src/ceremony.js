@@ -1,4 +1,4 @@
-// Premieseremoni etter løpet: de tre beste på en pall ved Gode bønner-teltet. Vinneren løfter en stor kaffekopp,
+// Premieseremoni etter løpet: de tre beste på en pall ved kaffeteltet. Vinneren løfter en stor kaffekopp,
 // de ansatte jubler og kaster kokos. Varer ca. 8 sekunder (Enter hopper over), så kommer resultatlista.
 import * as THREE from 'three';
 import { isTouchDevice } from './touch.js';

@@ -15,7 +15,7 @@ export function makePortraits(chars, { w = 220, h = 280 } = {}) {
   cam.position.set(0.7, 1.5, 4.7); cam.lookAt(0, 1.12, 0);
   const out = [];
   for (const ch of chars) {
-    // samme figur som står i Gode bønner-teltet: genser, hår, briller, kjole osv.
+    // samme figur som står i kaffeteltet: genser, hår, briller, kjole osv.
     const p = makePerson({ bukse: '#1f2937', ...ch });
     p.rotation.y = 0.35;
     scene.add(p);

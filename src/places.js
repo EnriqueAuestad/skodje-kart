@@ -1,5 +1,5 @@
 // Stedene langs løypa (fase 6): bedehuset med snarvei, skolen med musikktime, mjølbakken,
-// bondens marked og Gode bønner-teltet i mål. Tekster og utseende står i content/places.json.
+// bondens marked og kaffeteltet i mål. Tekster og utseende står i content/places.json.
 import * as THREE from 'three';
 import { makeDriver } from './driver.js';
 import { sfx, setEcho, ambient, AMBIENT_FALLBACK } from './audio.js';
@@ -282,7 +282,7 @@ export function planPlaces(track, fromLatLon, steder, snarveier = []) {
     plan.bergvest = { i0, L, Lf, t0, yr, LIFT, drive, zone, left, name: bvs.navn };
   }
 
-  // ---------- målet: Gode bønner-teltet ----------
+  // ---------- målet: kaffeteltet ----------
   { const a = pt(0, -14), b = pt(0, 22); zones.push({ ax: a.x, az: a.z, bx: b.x, bz: b.z, r: 9 }); }
 
   plan.blocks = (b) => {
@@ -1695,7 +1695,7 @@ export class Places {
     this.root.add(g);
   }
 
-  // ---------------- Gode bønner: partytelt over mål ----------------
+  // ---------------- partytelt over mål ----------------
   #jaku() {
     const tr = this.track, p = tr.samples[0], t = tr.tangents[0];
     const g = new THREE.Group(); g.position.set(p.x, p.y, p.z); g.rotation.y = Math.atan2(t.x, t.z);
@@ -1720,16 +1720,12 @@ export class Places {
     }
     const gable = new THREE.Shape([new THREE.Vector2(-D, 0), new THREE.Vector2(D, 0), new THREE.Vector2(0, RIDGE - EAVE)]);
     for (const x of [-HW, HW]) { const m = new THREE.Mesh(new THREE.ShapeGeometry(gable), new THREE.MeshToonMaterial({ color: '#ffffff', side: THREE.DoubleSide })); m.position.set(x, EAVE, 0); m.rotation.y = Math.PI / 2; g.add(m); }
-    // banner: JAKU + MÅL
-    const name = this.cfg.jaku?.navn || 'Gode bønner', sub = this.cfg.jaku?.undertekst || '';
+    // målbanneret: bare «MÅL», med rutemønster øverst og nederst
     const btex = canvasTex(1024, 256, (c, w, h) => {
-      c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h);
-      for (let i = 0; i < 64; i++) for (let j = 0; j < 3; j++) { c.fillStyle = (i + j) % 2 ? '#111' : '#fff'; c.fillRect(i * 16, h - 48 + j * 16, 16, 16); }
-      c.fillStyle = '#3f2a1d'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.font = 'bold 120px Georgia, serif'; c.fillText(name, w / 2 - 120, 96);
-      c.font = 'italic 44px Georgia, serif'; c.fillText(sub, w / 2 - 120, 172);
-      c.fillStyle = '#f97316'; c.beginPath(); c.roundRect(w - 330, 36, 290, 140, 24); c.fill();
-      c.fillStyle = '#fff'; c.font = 'bold 96px "Trebuchet MS", sans-serif'; c.fillText('MÅL', w - 185, 110);
+      c.fillStyle = '#f97316'; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 64; i++) for (let j = 0; j < 2; j++) for (const y of [0, h - 32]) { c.fillStyle = (i + j) % 2 ? '#111' : '#fff'; c.fillRect(i * 16, y + j * 16, 16, 16); }
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = 'bold 170px "Trebuchet MS", sans-serif'; c.fillText('MÅL', w / 2, h / 2 + 8);
     });
     for (const s of [-1, 1]) for (const back of [0, 1]) {
       const b = textPlane(btex, 10, 2.5); b.position.set(0, EAVE + 1.0, s * (D + 0.4) - s * back * 0.02);
