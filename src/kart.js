@@ -53,8 +53,9 @@ export class Kart {
     // beveger seg for seg og slås bare sammen inni seg selv. Flamme og gnister (gjennomsiktige) står urørt.
     if (!/[?&]samle=0/.test(location.search)) {
       const d = this.driver.userData;
-      bakeGroup(d.head, d.cheeks || []);
-      bakeGroup(this.driver, [d.head, d.torso]);
+      bakeGroup(d.head);
+      bakeGroup(d.throwArm, [d.clay]);
+      bakeGroup(this.driver, [d.head, d.torso, d.throwArm]);
       bakeGroup(this.car, this.wheels);
       bakeGroup(this.paddle);
       bakeGroup(this.kayak, [this.paddle]);

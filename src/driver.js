@@ -3,6 +3,23 @@ import * as THREE from 'three';
 
 const toon = (color) => new THREE.MeshToonMaterial({ color });
 
+/** Ujevn, gråbrun leirklump (i hånden og når den kastes). */
+const CLAY_GEO = new THREE.IcosahedronGeometry(1, 2);
+{
+  const p = CLAY_GEO.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const s = 1 + 0.13 * Math.sin(x * 4 + y * 3) + 0.1 * Math.sin(z * 5 - y * 4);
+    p.setXYZ(i, x * s, y * s * 0.88, z * s);
+  }
+  CLAY_GEO.computeVertexNormals();
+}
+export function makeClay(size) {
+  const m = new THREE.Mesh(CLAY_GEO, toon(0x85766a));
+  m.scale.setScalar(size);
+  return m;
+}
+
 export function makeDriver(character) {
   const c = {
     hud: '#f6d2b8', har: '#d9481c', genser: '#2563eb', harstil: 'lang', briller: false,
@@ -13,11 +30,14 @@ export function makeDriver(character) {
   // kropp
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 0.75, 12), toon(c.genser));
   torso.position.y = 0.55; g.add(torso);
-  for (const s of [-1, 1]) {
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.6, 8), toon(c.genser));
-    arm.position.set(s * 0.32, 0.65, 0.3); arm.rotation.x = 1.1; arm.rotation.z = -s * 0.2;
-    g.add(arm);
-  }
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.6, 8), toon(c.genser));
+  arm.position.set(0.32, 0.65, 0.3); arm.rotation.x = 1.1; arm.rotation.z = -0.2; g.add(arm);
+  // kastearmen dreier om skulderen, så den kan løftes og kaste leire
+  const throwArm = new THREE.Group(); throwArm.position.set(-0.26, 0.52, 0.04); throwArm.rotation.set(1.1, 0, 0.2); g.add(throwArm);
+  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.6, 8), toon(c.genser)); sleeve.position.y = 0.3; throwArm.add(sleeve);
+  const clay = new THREE.Group(); clay.position.y = 0.72; clay.visible = false; throwArm.add(clay);
+  const hand = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), toon(c.hud)); hand.position.y = -0.1;
+  const lump = makeClay(0.32); lump.position.y = 0.18; clay.add(hand, lump);
 
   // hode (stort, tegneserie)
   const head = new THREE.Group(); head.position.y = 1.25; g.add(head);
@@ -92,49 +112,37 @@ export function makeDriver(character) {
     bridge.position.set(0, 0.08, 0.44); head.add(bridge);
   }
 
-  // nese, smil og kinn (kinnene blåses opp av appelsinjuicen)
+  // nese og smil
   const nose = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), toon(0xeeb89c));
   nose.position.set(0, -0.06, 0.42); head.add(nose);
   const smile = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.022, 6, 14, Math.PI), toon(0x9f1239));
   smile.position.set(0, -0.18, 0.37); smile.rotation.z = Math.PI; head.add(smile);
-  const cheeks = [-1, 1].map((s) => {
-    const ch = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), toon(c.hud));
-    ch.position.set(s * 0.26, -0.14, 0.24); ch.scale.setScalar(0.01); ch.visible = false; head.add(ch);
-    return ch;
-  });
 
   g.scale.setScalar(0.85);
   g.userData.head = head;
   g.userData.torso = torso; // (beveger seg for seg i svingene, slås ikke sammen med resten)
-  g.userData.cheeks = cheeks; // (blåses opp av appelsinjuice)
+  g.userData.throwArm = throwArm; g.userData.clay = clay; // (kaster leire)
 
-  // lite liv: lener seg i svingene, kinn kan blåses opp
-  let t = 0;
-  g.userData.puff = 0; // 0..1 settes av gjenstander
+  // lite liv: lener seg i svingene og kaster leire
+  g.userData.holdClay = false; g.userData.kast = 0; // settes av gjenstander (kast går fra 0 til 1)
   g.userData.lean = (steer) => {
-    t += 0.016;
     head.rotation.z = steer * 0.25;
     head.rotation.y = -steer * 0.2;
     torso.rotation.z = steer * 0.08;
-    const p = g.userData.puff;
-    cheeks.forEach((ch, i) => {
-      ch.visible = p > 0.01;
-      const wobble = Math.sin(t * 14) * 0.25 * p;
-      ch.scale.setScalar(0.01 + p * (1.1 + (i ? wobble : -wobble)));
-    });
-    if (p > 0.01) head.position.x = Math.sin(t * 14) * 0.08 * p;
-    else head.position.x = 0;
-    // spytt (appelsinjuice): nakken bakover, så hodet kraftig fremover, så tilbake
-    const s = g.userData.spit || 0;
-    let nod = 0;
+    // leire: armen løftes bakover, så kastes klumpen fremover
+    const s = g.userData.kast, hold = g.userData.holdClay;
+    let ax = hold ? 0.35 : 1.1, az = hold || s > 0 ? 0.8 : 0.2, nod = 0;
     if (s > 0) {
-      if (s < 0.5) nod = -0.75 * Math.sin((s / 0.5) * Math.PI / 2);            // bakover
-      else if (s < 0.65) nod = -0.75 + 1.4 * ((s - 0.5) / 0.15);                 // smeller frem
-      else nod = 0.65 * (1 - (s - 0.65) / 0.35);                                  // tilbake
+      if (s < 0.45) { const f = Math.sin((s / 0.45) * Math.PI / 2); ax = 0.35 - 1.15 * f; nod = -0.25 * f; }  // bakover
+      else if (s < 0.65) { const f = (s - 0.45) / 0.2; ax = -0.8 + 2.4 * f; nod = -0.25 + 0.6 * f; }            // kaster
+      else { const f = (s - 0.65) / 0.35; ax = 1.6 + ((hold ? 0.35 : 1.1) - 1.6) * f; nod = 0.35 * (1 - f); }     // tilbake
     }
-    head.rotation.x = nod;
-    head.position.z = nod * 0.18;
-    torso.rotation.x = nod * 0.35;
+    throwArm.rotation.set(ax, 0, az);
+    throwArm.scale.y = hold || s > 0 ? 1.15 : 1;
+    clay.visible = hold || s > 0;
+    lump.visible = s > 0 ? s < 0.6 : hold;
+    head.rotation.x = nod * 0.5;
+    torso.rotation.x = nod * 0.5;
   };
   return g;
 }

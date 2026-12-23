@@ -483,7 +483,7 @@ function updateItemHud(k, e) {
     else if (k.item.id === 'flatwhite') uses = '☕'.repeat(k.item.uses);
   }
   const key = icon + name + uses;
-  if (e.item._k !== key) { e.icon.textContent = icon; e.iname.textContent = name; e.uses.textContent = uses; e.item._k = key; }
+  if (e.item._k !== key) { e.icon.innerHTML = icon; /* faste ikoner fra items.js */ e.iname.textContent = name; e.uses.textContent = uses; e.item._k = key; }
   e.item.classList.toggle('empty', !icon);
   e.item.classList.toggle('rolling', k.roll > 0);
   e.item.classList.toggle('glow', k.fx.glow > 0 || k.eat > 0);

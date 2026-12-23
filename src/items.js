@@ -2,13 +2,17 @@
 // Hvert tall som styrer hvor ofte en gjenstand kommer står i VEKT nederst i ITEMS.
 import * as THREE from 'three';
 import { sfx } from './audio.js';
+import { makeClay } from './driver.js';
 
 /**
  * vekt(f): hvor ofte gjenstanden kommer. f = 0 for den som leder, 1 for den som er sist.
  * De bakerste får altså litt sterkere ting (fart og sjeldne gjenstander).
  */
+/** Egen tegning av leirklumpen, siden det ikke finnes et gråbrunt tegn for den. */
+const LEIRE_IKON = '<svg viewBox="0 0 48 48" width="1em" height="1em" style="vertical-align:-.12em"><path d="M9 30 Q4 20 12 13 Q18 5 28 8 Q39 9 42 20 Q46 31 37 37 Q27 45 17 40 Q10 38 9 30Z" fill="#85766a" stroke="#4f453d" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 18 Q21 11 29 13" stroke="#b3a598" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M19 32 q5 4 11 1 M31 23 q4 1 5 5" stroke="#5f534a" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>';
+
 export const ITEMS = {
-  juice:     { navn: 'Appelsinjuice ×3',     ikon: '🍊', uses: 3, vekt: (f) => 14 - 4 * f },
+  leire:     { navn: 'Leirklump ×3',         ikon: LEIRE_IKON, uses: 3, vekt: (f) => 14 - 4 * f },
   gevaer:    { navn: 'Gevær med leirdue',    ikon: '🎯', uses: 1, vekt: (f) => 10 + 2 * f },
   bagel:     { navn: 'Bagel-krydder',        ikon: '🥯', uses: 1, vekt: (f) => 12 - 6 * f },
   underlag:  { navn: 'Tovet sitteunderlag',  ikon: '🧶', uses: 1, vekt: (f) => 14 - 10 * f },
@@ -141,7 +145,7 @@ export class ItemSystem {
     this.nattverd.off = 0; this.nattverd.mesh.visible = true;
     for (const k of karts) {
       k.item = null; k.roll = 0; k.itemPrev = false; k.cooldown = 0; k.nattverdLap = 0;
-      k.eat = 0; k.spit = 0; k.spitFired = true; k.gunShow = 0; k.aiWait = 0;
+      k.eat = 0; k.kast = 0; k.kastet = true; k.gunShow = 0; k.aiWait = 0;
       k.pour = 0; k.pourDist = 0; k.flare = 0; k.chains = false;
     }
   }
@@ -175,9 +179,9 @@ export class ItemSystem {
     const behind = (d) => ({ x: kart.pos.x - fx * d, z: kart.pos.z - fz * d });
     const loud = this.#loud(kart);
     switch (id) {
-      case 'juice':
-        // nakken bøyes bakover, så hodet fremover: ett spytt per trykk (tre i alt)
-        kart.spit = 0.001; kart.spitFired = false; kart.cooldown = 0.5;
+      case 'leire':
+        // armen løftes bakover og kaster: én klump per trykk (tre i alt)
+        kart.kast = 0.001; kart.kastet = false; kart.cooldown = 0.5;
         break;
       case 'gevaer':
         kart.gunShow = 0.8;
@@ -242,18 +246,18 @@ export class ItemSystem {
 
   #shoot(kart, kind) {
     const fx = Math.sin(kart.heading), fz = Math.cos(kart.heading);
-    const spit = kind === 'spytt';
-    const speed = Math.max(0, kart.speed) + (spit ? 26 : 55);
+    const clay = kind === 'leire';
+    const speed = Math.max(0, kart.speed) + (clay ? 26 : 55);
     let mesh;
-    if (spit) {
-      mesh = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), toon(0xfb923c));
+    if (clay) {
+      mesh = makeClay(0.42);
     } else {
       mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.3, 0.14, 16), toon(0xea580c)); // leirdue
     }
     const x = kart.pos.x + fx * 2, z = kart.pos.z + fz * 2;
     mesh.position.set(x, kart.pos.y + 1.2, z);
     this.root.add(mesh);
-    this.projectiles.push({ kind, mesh, x, z, vx: fx * speed, vz: fz * speed, life: spit ? 0.75 : 2.4, owner: kart, r: spit ? 1.4 : 1.6 });
+    this.projectiles.push({ kind, mesh, x, z, vx: fx * speed, vz: fz * speed, life: clay ? 0.75 : 2.4, owner: kart, r: clay ? 1.4 : 1.6 });
   }
 
   #hazard(kind, x, z, owner, o) {
@@ -348,14 +352,14 @@ export class ItemSystem {
       if (k.gunShow > 0) k.gunShow -= dt;
       // spise oblat og drikke vin, så glød
       if (k.eat > 0) { k.eat -= dt; if (k.eat <= 0) k.fx.glow = GLOW_TIME; }
-      // appelsinjuice: hodet bakover (0–0,25 s), så fremover – spyttet går ut når hodet smeller frem
-      if (k.spit > 0) {
-        k.spit += dt;
-        if (!k.spitFired && k.spit >= 0.3) {
-          k.spitFired = true; this.#shoot(k, 'spytt');
-          const l = this.#loud(k); if (l) sfx('spytt', l * 0.6);
+      // leire: armen bakover, så fremover – klumpen slippes etter 0,3 s
+      if (k.kast > 0) {
+        k.kast += dt;
+        if (!k.kastet && k.kast >= 0.3) {
+          k.kastet = true; this.#shoot(k, 'leire');
+          const l = this.#loud(k); if (l) sfx('kast', l * 0.6);
         }
-        if (k.spit >= 0.5) k.spit = 0;
+        if (k.kast >= 0.5) k.kast = 0;
       }
       // espressomaskinen bak på bilen heller kaffe
       if (k.pour > 0) {
@@ -381,9 +385,10 @@ export class ItemSystem {
       pr.life -= dt;
       if (pr.kind === 'leirdue') this.#home(pr, dt);
       pr.x += pr.vx * dt; pr.z += pr.vz * dt;
-      const y = this.track.surfaceY(pr.x, pr.z) + (pr.kind === 'leirdue' ? 1.3 : 1.0);
+      const y = this.track.surfaceY(pr.x, pr.z) + (pr.kind === 'leirdue' ? 1.3 : 0.4 + 1.6 * Math.sqrt(Math.max(0, pr.life / 0.75))); // leirklumpen faller mot veien
       pr.mesh.position.set(pr.x, y, pr.z);
       if (pr.kind === 'leirdue') pr.mesh.rotation.y += dt * 20;
+      else { pr.mesh.rotation.x += dt * 9; pr.mesh.rotation.z += dt * 4; }
       let hit = null;
       for (const k of karts) {
         if (k === pr.owner) continue;
@@ -468,9 +473,9 @@ export class ItemSystem {
     k.aiWait -= dt;
     if (k.aiWait > 0) return;
     const id = k.item.id;
-    if (id === 'juice' || id === 'gevaer') {
+    if (id === 'leire' || id === 'gevaer') {
       // vent på at noen er foran, men ikke for alltid
-      const range = id === 'juice' ? 20 : 70;
+      const range = id === 'leire' ? 20 : 70;
       const fx = Math.sin(k.heading), fz = Math.cos(k.heading);
       const target = this.karts.some((o) => {
         if (o === k) return false;
@@ -480,7 +485,7 @@ export class ItemSystem {
       if (!target && k.aiWait > -8) return;
     }
     this.press(k);
-    k.aiWait = id === 'storm' ? 1.1 : id === 'juice' ? 0.5 : id === 'flatwhite' ? 1.6 : rand(1, 3) * (k.aiLevel?.itemDelay ?? 1);
+    k.aiWait = id === 'storm' ? 1.1 : id === 'leire' ? 0.5 : id === 'flatwhite' ? 1.6 : rand(1, 3) * (k.aiLevel?.itemDelay ?? 1);
   }
 
   // ---------------- utseende hver bilde ----------------
@@ -496,7 +501,7 @@ export class ItemSystem {
     for (const k of this.karts || []) this.#kartFx(k);
   }
 
-  /** Synlige effekter på bilen: glød, kjetting, gevær, oblat og beger, oppblåste kinn. */
+  /** Synlige effekter på bilen: glød, kjetting, gevær, oblat og beger, leire i hånden. */
   #kartFx(k) {
     const v = k._vis ??= this.#makeKartFx(k);
     const glow = k.fx.glow;
@@ -507,16 +512,9 @@ export class ItemSystem {
     v.gun.visible = k.gunShow > 0;
     v.meal.visible = k.eat > 0;
     if (k.eat > 0) { v.meal.position.y = 1.9 + Math.sin(this.time * 9) * 0.06; }
-    // appelsinjuice: kinnene er fulle så lenge man har spytt igjen, og hodet bøyes bak og frem
-    const hasJuice = k.item?.id === 'juice';
-    const left = hasJuice ? k.item.uses : 0;
-    let puff = hasJuice ? 0.35 + 0.22 * left : 0;
-    if (k.spit > 0) puff = k.spit < 0.3 ? Math.max(puff, 0.95) : puff * (1 - Math.min(1, (k.spit - 0.3) / 0.1));
-    if (k.driver?.userData) { k.driver.userData.puff = puff; k.driver.userData.spit = k.spit > 0 ? k.spit / 0.5 : 0; }
-    v.carton.visible = false;
-    // spyttsprut foran munnen i det hodet smeller frem
-    v.spray.visible = k.spit > 0.28 && k.spit < 0.42;
-    if (v.spray.visible) { const f = (k.spit - 0.28) / 0.14; v.spray.scale.setScalar(0.6 + f * 1.4); v.spray.material.opacity = 0.9 * (1 - f); }
+    // leire: en klump i hånden så lenge man har igjen, og armen kaster
+    const d = k.driver?.userData;
+    if (d) { d.holdClay = k.item?.id === 'leire' && k.roll <= 0 && !k.inWater; d.kast = k.kast > 0 ? k.kast / 0.5 : 0; }
 
     // bakpå bilen: espressomaskin (holdes eller heller) og stormkjøkken
     const espHeld = k.item?.id === 'espresso' && k.roll <= 0;
@@ -560,14 +558,6 @@ export class ItemSystem {
     cup.position.set(0.25, -0.05, 0.35);
     meal.add(wafer, cup); meal.position.set(0, 1.9, -0.2); meal.visible = false;
     k.body.add(meal);
-    // juicekartong
-    const carton = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.32, 0.14), toon(0xfb923c));
-    carton.position.set(0.3, 1.85, 0.1); carton.rotation.x = -0.9; carton.visible = false;
-    k.body.add(carton);
-    // spyttsprut (oransje dråper foran munnen)
-    const spray = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true }));
-    spray.scale.set(1, 1, 1); spray.position.set(0, 1.75, 0.55); spray.visible = false; k.body.add(spray);
-
     // en liten hylle bak på bilen
     const rack = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 0.7), toon(0x374151));
     rack.position.set(0, 0.55, -1.75); rack.visible = false; k.body.add(rack);
@@ -607,7 +597,7 @@ export class ItemSystem {
     fireLight.position.set(-0.17, 0.75, 0); fireLight.visible = false; storm.add(fireLight);
     storm.position.set(0.38, 0.6, -1.78); storm.visible = false; k.body.add(storm);
 
-    return { halo, chains, gun, meal, carton, spray, rack, esp, stream, cupHead, storm, fire, fireMat, fireBase: 0.4, fireLight };
+    return { halo, chains, gun, meal, rack, esp, stream, cupHead, storm, fire, fireMat, fireBase: 0.4, fireLight };
   }
 
   /** Fjern alt fra banen (tilbake til lobbyen). */
