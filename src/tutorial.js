@@ -21,7 +21,8 @@ const GUIDE = `
   <circle cx="86" cy="82" r="5" fill="#1e293b"/><circle cx="114" cy="82" r="5" fill="#1e293b"/>
   <circle cx="80" cy="96" r="6" fill="#fca5a5" opacity=".6"/><circle cx="120" cy="96" r="6" fill="#fca5a5" opacity=".6"/>
   <ellipse class="tu-mouth" cx="100" cy="102" rx="9" ry="5" fill="#9f1239"/>
-</svg>`;
+  <path class="tu-kinn" data-tu="kinn" d="M30 28 H99 V128 H30 Z" fill="transparent"/>
+</svg>`; // tu-kinn: usynlig, venstre side av ansiktet åpner «Spill med en venn»
 
 const PHONE = (inner, cls = '') => `<div class="tu-phone ${cls}"><div class="tu-screen">${inner}</div></div>`;
 const QR = `<div class="tu-qr">${Array.from({ length: 49 }, (_, i) => `<i style="opacity:${[0, 1, 2, 4, 6, 7, 13, 14, 20, 21, 27, 28, 34, 35, 42, 43, 44, 46, 48, 9, 17, 24, 31, 38].includes(i) ? 1 : (i * 7) % 3 ? 0 : 1}"></i>`).join('')}</div>`;
@@ -52,13 +53,14 @@ const STEPS_MOBIL = [
 const STEPS = isTouchDevice() ? STEPS_MOBIL : STEPS_PC;
 
 export class Tutorial {
-  constructor(el, { onPractice, qr } = {}) {
-    this.el = el; this.qr = qr; this.onPractice = onPractice; this.i = 0;
+  constructor(el, { onPractice, onSecret, qr } = {}) {
+    this.el = el; this.qr = qr; this.onPractice = onPractice; this.onSecret = onSecret; this.i = 0;
     el.addEventListener('click', (e) => {
       const a = e.target.closest('[data-tu]')?.dataset.tu;
       if (a === 'skip' || a === 'done') this.hide();
       else if (a === 'next') { this.i++; this.#draw(); }
       else if (a === 'back') { this.i = Math.max(0, this.i - 1); this.#draw(); }
+      else if (a === 'kinn') { this.hide(); this.onSecret?.(); }
       else if (a === 'practice') { this.hide(); this.onPractice?.(); }
     });
   }

@@ -175,7 +175,6 @@ const lobby = new Lobby($('lobby'), roster, {
   settings: () => gameSettings,
   help: () => tutorial.show(),
   fullscreen: () => toggleFullscreen(),
-  friend: () => venn.show(),
   onQr: (svg, code) => { raceQr = { svg, code }; updateRaceQr(); tutorialRef?.refresh(); },
   secrets: () => (!secretsRef ? { count: 0, total: 0 } : { count: secretsRef.count, total: secretsRef.total, all: secretsRef.allFound }),
   showReward: () => showReward(),
@@ -219,7 +218,7 @@ function showReward() {
   $('rw-ok').onclick = () => $('reward').classList.add('hidden');
 }
 secrets.onAll = showReward;
-const tutorial = tutorialRef = new Tutorial($('tutorial'), { qr: () => raceQr?.svg, onPractice: () => { gameSettings.practice = true; saveSettings(); lobby.refresh(); if (mode === 'lobby') startRace(); } });
+const tutorial = tutorialRef = new Tutorial($('tutorial'), { qr: () => raceQr?.svg, onSecret: () => venn.show(), onPractice: () => { gameSettings.practice = true; saveSettings(); lobby.refresh(); if (mode === 'lobby') startRace(); } });
 const ceremony = new Ceremony(scene, world, places, $('ceremony-cap'));
 let music = null;
 function updateMuteBtn() { $('mute').textContent = isMuted() ? '🔇' : '🔊'; }

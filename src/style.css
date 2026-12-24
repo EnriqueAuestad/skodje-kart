@@ -382,8 +382,8 @@ body.pc:has(#views.hidden) #pause-btn, body.pc:has(#results:not(.hidden)) #pause
 #pause-pc button { pointer-events: auto; font: inherit; font-size: 24px; min-width: 240px; padding: 12px 30px; border: 0; border-radius: 14px; color: #fff; background: #475569; cursor: pointer; }
 #pause-pc #pc-fortsett { background: #16a34a; margin-top: 10px; }
 
-/* spill med en venn (prøveversjon bak knappen «Hemmelig») */
-.lb-hemmelig { display: block; margin: 8px auto 0; border: 1px dashed #64748b; border-radius: 10px; background: none; color: #94a3b8; font: inherit; font-size: 14px; padding: 5px 16px; cursor: pointer; }
+/* spill med en venn (prøveversjon skjult i velkomstguiden) */
+.tu-kinn { -webkit-tap-highlight-color: transparent; outline: none; cursor: default; }
 #venn { position: fixed; inset: 0; z-index: 24; display: grid; place-items: center; overflow: auto; background: rgba(15,23,42,.85); color: #fff; padding: 8px; box-sizing: border-box; } #venn.hidden { display: none; }
 .vn-card { position: relative; width: min(640px, 100%); box-sizing: border-box; padding: 18px 24px; border-radius: 20px; background: #0f172a; border: 2px solid #334155; }
 .vn-card h2 { margin: 0 44px 12px 0; font-size: 24px; } .vn-card h2 small { font-size: 13px; color: #fde047; font-weight: 400; margin-left: 6px; } .vn-card p { margin: 0 0 10px; font-size: 16px; line-height: 1.35; }

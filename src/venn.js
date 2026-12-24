@@ -1,4 +1,4 @@
-// «Spill med en venn» (prøveversjon bak knappen «Hemmelig»): to spillere på hver sin mobil eller PC.
+// «Spill med en venn» (prøveversjon skjult i velkomstguiden: venstre side av ansiktet til jenta): to spillere på hver sin mobil eller PC.
 // Hver skjerm kjører sin egen bil og sender hvor den er ca. 20 ganger i sekundet. Bilene kan ikke dytte
 // eller angripe hverandre, så skjermene trenger aldri å bli enige om treff.
 //
