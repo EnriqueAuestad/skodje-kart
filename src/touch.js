@@ -116,6 +116,11 @@ export class TouchControls {
     this.el.classList.toggle('kayak', on); this.el.classList.toggle('paddles', on && paddles);
     this.#release();
   }
+  /** Mot en venn: bare boost, og ingen pause (løpet går videre bak menyen). */
+  setMode(friend) {
+    this.el.querySelector('.tc-x').textContent = friend ? 'Boost' : 'Angrep';
+    this.el.querySelector('.tc-menu-card h2').textContent = friend ? 'Løpet går videre' : 'Pause';
+  }
   /** Angrep-knappen blinker når man har noe å bruke. */
   setHint(on) { this.el.querySelector('.tc-x').classList.toggle('hint', on); }
   #closeMenu() { this.el.querySelector('#tc-menu').classList.add('hidden'); }

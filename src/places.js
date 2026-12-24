@@ -1855,7 +1855,7 @@ export class Places {
     this.puffs.update(dt); this.flakes.update(dt);
 
     // lyd: gitar ved skolen, ekko i bedehuset
-    const humans = active && karts ? karts.filter((k) => k.isHuman) : [];
+    const humans = active && karts ? karts.filter((k) => k.isHuman && !k.ghost) : [];
     let gv = 0;
     if (this.schoolPos) for (const k of humans) gv = Math.max(gv, 1 - Math.hypot(k.pos.x - this.schoolPos.x, k.pos.z - this.schoolPos.z) / 75);
     this.guitar.setVolume(gv * 0.9);

@@ -63,12 +63,14 @@ export class Lobby {
         <button class="lb-start" id="lb-start">Start løp ▶</button>
         <div class="lb-foot">Enter = start · Mobil: «Start løp» · Håndkontroll: Start · M = lyd av/på · F = fullskjerm</div>
         <div class="lb-secrets" id="lb-secrets"></div>
+        <button class="lb-hemmelig" id="lb-hemmelig">🤫 Hemmelig</button>
       </div>`;
     if (isTouchDevice()) this.#mobil();
     el.querySelector('#lb-add-kb').onclick = () => actions.addKeyboard();
     el.querySelector('#lb-start').onclick = () => actions.start();
     el.querySelector('#lb-help').onclick = () => actions.help();
     el.querySelector('#lb-flere').onclick = () => showMultiplayerHelp({ solo: isTouchDevice(), rom: () => ({ code: this.code, qr: this.qr }) });
+    el.querySelector('#lb-hemmelig').onclick = (e) => { e.currentTarget.blur(); actions.friend(); };
     el.querySelector('#lb-fs').onclick = (e) => { e.currentTarget.blur(); actions.fullscreen(); };
     el.querySelector('#lb-secrets').onclick = (e) => {
       if (e.target.id === 'lb-reward') actions.showReward();

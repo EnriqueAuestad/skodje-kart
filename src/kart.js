@@ -393,7 +393,7 @@ export class Kart {
       fwd += K.tak_fart * (alternate ? 1 : K.samme_side) * clamp(1 - fwd / top, 0, 1);
       this.yawVel += (sideS === 'L' ? -1 : 1) * K.tak_sving; // venstre tak: svinger til høyre
       this.lastStroke = sideS; this.strokeCd = K.min_takt; this.paddleAnim = this.paddleTo = sideS === 'L' ? -1 : 1; this.strokeT = 0;
-      this.onStroke?.(sideS);
+      this.strokes = (this.strokes || 0) + 1; this.onStroke?.(sideS);
     }
     if (this.fx.spin > 0) fwd *= Math.exp(-2.2 * dt);
     fwd -= fwd * K.vannmotstand * dt;                                       // vannet bremser
@@ -412,6 +412,26 @@ export class Kart {
     this.#barrier(track);
     this.pos.y = SEA;
     this.hop = 0;
+    this.#animate(dt, track);
+  }
+
+  /** Vennens bil («Spill med en venn»): følger posisjonene som kommer over nettet, uten egen fysikk. */
+  follow(s, dt, track, T) {
+    this._T = T;
+    if (this.leftovers.length) this.#tickLeftovers(dt);
+    if (this.swapT > 0) this.swapT = Math.max(0, this.swapT - dt);
+    const far = Math.hypot(s.x - this.pos.x, s.z - this.pos.z) > 15; // flyttet tilbake på veien: ikke gli dit
+    const w = !!(s.f & 8); if (w !== this.inWater) this.#setWater(w, !far);
+    const a = far ? 1 : 1 - Math.exp(-20 * dt);
+    this.pos.x += (s.x - this.pos.x) * a; this.pos.y += (s.y - this.pos.y) * a; this.pos.z += (s.z - this.pos.z) * a;
+    this.heading += Math.atan2(Math.sin(s.h - this.heading), Math.cos(s.h - this.heading)) * a;
+    this.speed = s.v; this.steer = s.st; this.trackIndex = clamp(s.i, 0, track.count - 1);
+    this.vel.set(Math.sin(this.heading) * s.v, Math.cos(this.heading) * s.v);
+    this.drifting = !!(s.f & 1); this.driftDir = s.f & 2 ? 1 : -1; this.driftTime = s.dt;
+    this.boostTime = s.f & 4 ? 0.2 : 0; this.gliding = !!(s.f & 16);
+    this.fx.glow = s.f & 32 ? 3 : 0; this.flare = s.f & 64 ? 0.4 : 0;
+    if (s.k !== this.strokes) { if (this.strokes !== undefined) { this.paddleTo = this.paddleAnim = s.f & 128 ? 1 : -1; this.strokeT = 0; } this.strokes = s.k; }
+    this.onRoad = true;
     this.#animate(dt, track);
   }
 

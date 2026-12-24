@@ -136,7 +136,9 @@ export class ItemSystem {
   }
 
   /** Nytt løp: nullstill alt. */
-  start(karts, race) {
+  /** only = bare disse gjenstandene (med en venn: bare det som hjelper en selv). */
+  start(karts, race, only = null) {
+    this.only = only; this.own = karts.filter((k) => !k.ghost); // vennens bil styres fra vennens skjerm
     this.karts = karts; this.race = race; this.time = 0;
     for (const pr of this.projectiles) this.root.remove(pr.mesh);
     for (const h of this.hazards) this.root.remove(h.mesh);
@@ -155,7 +157,7 @@ export class ItemSystem {
     const n = this.karts.length;
     const place = this.race.info.get(kart)?.place || 1;
     const f = n > 1 ? (place - 1) / (n - 1) : 0.5;
-    const ids = Object.keys(ITEMS);
+    const ids = this.only || Object.keys(ITEMS);
     const w = ids.map((id) => Math.max(0.1, ITEMS[id].vekt(f)));
     let r = Math.random() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < ids.length; i++) { r -= w[i]; if (r <= 0) return ids[i]; }
@@ -320,7 +322,7 @@ export class ItemSystem {
   // ---------------- hver fysikk-steg ----------------
   update(dt, inputs) {
     this.time += dt;
-    const karts = this.karts;
+    const karts = this.own;
     // bokser
     for (const b of this.boxes) {
       if (b.off > 0) { b.off -= dt; b.mesh.visible = b.off <= 0; continue; }

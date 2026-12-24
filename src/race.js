@@ -26,15 +26,20 @@ export class Race {
 
   update(dt) {
     if (this.state === 'countdown') {
-      this.countdown -= dt;
+      if (this.clock) this.countdown = -this.clock(); else this.countdown -= dt; // clock: felles klokke med en venn
       if (this.countdown <= 0) { this.state = 'racing'; for (const k of this.karts) k.frozen = false; }
       return;
     }
     if (this.state === 'finished') return;
-    this.time += dt;
+    if (this.clock) this.time = Math.max(this.time, this.clock()); else this.time += dt;
     const n = this.track.count;
     for (const k of this.karts) {
       const r = this.info.get(k);
+      if (k.ghost) { // vennens bil: runde og måltid kommer fra vennens egen skjerm
+        const n = k.net || {}; r.lap = n.lap ?? 1; r.checkpoint = n.cp ?? 0;
+        if (n.fin && !r.finished) { r.finished = true; r.finishTime = n.fin; this.finishOrder.push(k); }
+        continue;
+      }
       const i = k.trackIndex, prev = r.lastIndex;
       // sjekkpunkter ved 25 %, 50 % og 75 % må passeres i rekkefølge
       const cpAt = [0.25, 0.5, 0.75];
@@ -56,7 +61,7 @@ export class Race {
     order.forEach((k, idx) => { this.info.get(k).place = idx + 1; });
 
     // ferdig når alle mennesker er i mål (litt pause så man ser målgangen)
-    const humans = this.karts.filter((k) => k.isHuman);
+    const humans = this.karts.filter((k) => k.isHuman && !k.gone);
     // ... eller 60 sekunder etter at vinneren kom i mål (så løpet aldri henger)
     const first = this.finishOrder[0];
     const timeUp = first && this.time - this.info.get(first).finishTime > 60;
@@ -67,7 +72,7 @@ export class Race {
     if ((humans.length && left === 0) || timeUp || lastOne) {
       this.endTimer = Math.min(this.endTimer ?? Infinity, lastOne && !timeUp ? 5 : 3);
       this.endTimer -= dt;
-      if (this.endTimer <= 0) this.state = 'finished';
+      if (this.endTimer <= 0 && (!this.mayEnd || this.mayEnd())) this.state = 'finished';
     }
   }
 

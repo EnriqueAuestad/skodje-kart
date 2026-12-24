@@ -24,6 +24,7 @@ import { makePortraits } from './portraits.js';
 import { isTouchDevice, TouchInput, TouchControls } from './touch.js';
 import { lockZoom, addFullscreenButton } from './skjerm.js';
 import { robotNames, nameTag } from './navn.js';
+import { Venn } from './venn.js';
 
 await loadTuning();
 const CHARS = (await (await fetch('content/characters.json', { cache: 'no-store' })).json()).karakterer;
@@ -77,6 +78,7 @@ let mode = 'lobby'; // 'lobby' | 'race'
 let paused = false;  // hele løpet står stille (pausetegnet)
 let touchCtl = null, pauseMusic = false;
 let race = null;
+let vennLop = null, ghost = null; // løp mot en venn på en annen skjerm, og vennens bil
 let raceQr = null, tutorialRef = null; // QR-koden for rommet, når den er klar
 let locals = [];    // [{ id, kind: 'keyboard'|'gamepad', input }]
 let localSeq = 0;
@@ -173,10 +175,23 @@ const lobby = new Lobby($('lobby'), roster, {
   settings: () => gameSettings,
   help: () => tutorial.show(),
   fullscreen: () => toggleFullscreen(),
+  friend: () => venn.show(),
   onQr: (svg, code) => { raceQr = { svg, code }; updateRaceQr(); tutorialRef?.refresh(); },
   secrets: () => (!secretsRef ? { count: 0, total: 0 } : { count: secretsRef.count, total: secretsRef.total, all: secretsRef.allFound }),
   showReward: () => showReward(),
   resetSecrets: () => { if (confirm('Vil du gjemme alle funnene igjen?')) { secrets.reset(); lobby.refresh(); } },
+});
+/** Spilleren på denne skjermen (når man spiller med en venn). */
+function localPlayer() {
+  if (!locals.length) addLocal('keyboard', new KeyboardInput());
+  const r = roster(); return r.find((p) => p.kind !== 'phone') || r[0];
+}
+const venn = new Venn($('venn'), {
+  bane: BANE, chars: CHARS.length, img: (i) => PORTRAITS[i],
+  me: () => { const p = localPlayer(); return { name: p.name ?? p.label, char: p.charIndex }; },
+  setName: (s) => { lobby.actions.setName(localPlayer().nameKey, s); lobby.refresh(); },
+  changeChar: (d) => changeChar(localPlayer().id, d),
+  onStart: (run) => startRace(run),
 });
 const results = new Results($('results'));
 const PLACES_CFG = await (await fetch('content/places.json', { cache: 'no-store' })).json();
@@ -220,10 +235,10 @@ function buildPlayers() {
   for (const p of players) p.hud.remove();
   host.dropDisconnected();
   if (roster().length === 0) addLocal('keyboard', new KeyboardInput()); // ingen med? da kjører tastaturet
-  const humans = roster();
-  const nAI = gameSettings.practice ? 0 : robotCount(humans.length);
+  const humans = vennLop ? [{ ...localPlayer(), color: venn.color }] : roster();
+  const nAI = vennLop || gameSettings.practice ? 0 : robotCount(humans.length);
   const names = robotNames(nAI);
-  const total = humans.length + nAI;
+  const total = humans.length + nAI + (vennLop ? 1 : 0);
   // startoppstilling: to og to ved siden av hverandre. Datastyrte foran, spillerne bakerst.
   const grid = (g) => [(g % 2 ? 3 : -3), 6 + (g % 2) * 3 + Math.floor(g / 2) * 12];
   karts = []; ais = [];
@@ -252,7 +267,7 @@ function buildPlayers() {
     const ch = CHARS[p.charIndex];
     const kart = new Kart({ color: p.color, character: ch });
     Object.assign(kart, { isHuman: true, name: p.label, character: ch, colorCss: css(p.color) });
-    const [side, back] = grid(nAI + i);
+    const [side, back] = grid(vennLop && venn.invited ? 1 : nAI + i);
     kart.placeAt(track, 0, side, back);
     scene.add(kart.mesh);
     karts.push(kart);
@@ -260,6 +275,16 @@ function buildPlayers() {
     kart.onHit = () => { if (p.kind === 'phone') host.send(p.slot, { t: 'buzz', ms: 150 }); };
     return player;
   });
+  ghost = null;
+  if (vennLop) {
+    const f = venn.friend, ch = CHARS[f.char];
+    ghost = new Kart({ color: venn.friendColor, character: ch });
+    Object.assign(ghost, { isHuman: true, ghost: true, name: f.name, character: ch, colorCss: css(venn.friendColor) });
+    ghost.tag = nameTag(f.name); ghost.mesh.add(ghost.tag);
+    const [side, back] = grid(venn.invited ? 0 : 1);
+    ghost.placeAt(track, 0, side, back); ghost.mesh.position.copy(ghost.pos); ghost.mesh.rotation.y = ghost.heading;
+    scene.add(ghost.mesh); karts.push(ghost);
+  }
   layoutHuds();
 }
 
@@ -295,11 +320,16 @@ function collideKarts() {
   }
 }
 
-function startRace() {
+/** run = løp mot en venn (fra Venn), ellers vanlig løp. */
+function startRace(run = null) {
+  vennLop = run;
   for (const k of karts) k.clearLeftovers?.();
   buildPlayers();
   race = new Race(track, karts);
-  items.start(karts, race);
+  if (vennLop) { const me = players[0].kart, g = ghost, rc = race; race.clock = () => venn.clock(); race.countdown = -venn.clock(); race.mayEnd = () => venn.mayEnd(rc, me, g); }
+  venn.hide();
+  items.start(karts, race, vennLop ? VENN_ITEMS : null);
+  touchCtl?.setMode(!!vennLop); $('pause-pc').querySelector('b').textContent = vennLop ? 'Løpet går videre' : 'Pause';
   places.start(karts);
   results.hide(); ceremony.stop();
   signs.setLap(1);
@@ -316,6 +346,7 @@ function startRace() {
 }
 
 function toLobby() {
+  if (vennLop) { venn.leave(race?.state === 'finished'); vennLop = null; $('venn-info').textContent = ''; }
   mode = 'lobby'; setPaused(false);
   touchCtl?.hide();
   results.hide(); ceremony.stop();
@@ -324,6 +355,7 @@ function toLobby() {
   items.clear();
   for (const k of karts) k.clearLeftovers?.();
   lobby.show();
+  if (venn.active) venn.show(); // klar for omkamp
   $('hud').classList.add('hidden');
   sendHud(true);
 }
@@ -332,6 +364,7 @@ function toLobby() {
 let askedName = false;
 function startPressed(ask = false) {
   if (mode === 'lobby') {
+    if (venn.open) return; // der startes løpet med egen knapp
     if (ask && !askedName) {
       if (roster().length === 0) addLocal('keyboard', new KeyboardInput());
       const p = roster().find((q) => q.nameKey && !q.name);
@@ -366,6 +399,7 @@ onKeyAction((code) => {
   if (tutorial.key(code)) return;
   if (!$('reward').classList.contains('hidden') && (code === 'Enter' || code === 'Escape')) { $('reward').classList.add('hidden'); return; }
   if (code === 'KeyM') { setMuted(!isMuted()); updateMuteBtn(); }
+  if (venn.open) return;
   if (code === 'KeyP') pausePc();
   if (code === 'KeyJ') panel.toggle(); // justeringspanelet (for testing)
   if (code === 'Enter' || code === 'NumpadEnter') startPressed(true);
@@ -453,7 +487,7 @@ function layoutHuds() {
 /** QR-koden ved kartet på PC-skjermen: flere kan bli med i neste løp. Skjules når alle plassene er tatt. */
 function updateRaceQr() {
   const el = $('race-qr');
-  el.className = !raceQr || SOLO || roster().length >= MAX_PLAYERS ? 'hidden' : `n${players.length}`;
+  el.className = !raceQr || SOLO || vennLop || roster().length >= MAX_PLAYERS ? 'hidden' : `n${players.length}`;
   if (raceQr && el._k !== raceQr.code) { el._k = raceQr.code; el.innerHTML = `<div>${raceQr.svg}</div><b>Bli med!</b><span>${raceQr.code}</span>`; }
 }
 
@@ -461,7 +495,7 @@ function updateRaceQr() {
 const padleTekst = (p) => p.kind === 'keyboard' ? ({ wasd: 'Trykk A og D annenhver gang', arrows: 'Trykk ← og → annenhver gang' }[p.input.schemeName] || 'Trykk ← og → (eller A og D) annenhver gang')
   : p.kind === 'gamepad' ? 'Trykk LT og RT annenhver gang' : p.kind === 'phone' ? 'Trykk annenhver gang på mobilen' : 'annenhver';
 /** Teksten som blinker når man har plukket opp noe fra en boks. */
-const angripTekst = (p) => p.kind === 'keyboard' ? (p.input.schemeName === 'arrows' ? 'Klikk punktum (.)' : 'Klikk E') : p.kind === 'gamepad' ? 'Trykk X' : 'ANGRIP!';
+const angripTekst = (p) => p.kind === 'keyboard' ? (p.input.schemeName === 'arrows' ? 'Klikk punktum (.)' : 'Klikk E') : p.kind === 'gamepad' ? 'Trykk X' : vennLop ? 'BOOST!' : 'ANGRIP!';
 /** Blinker i fem sekunder etter at gjenstanden er klar, eller til den brukes. */
 function angripHint(k, r) {
   if (!k.item || k.roll > 0 || k.inWater) { k.hintFrom = null; return false; }
@@ -514,13 +548,14 @@ function updateHud() {
   // meldingene på bildeskiltene følger den beste spilleren
   signs.setLap(Math.min(race.laps, Math.max(...players.map((p) => race.info.get(p.kart).lap))));
   // datastyrte biler tegnes først, spillerne oppå
-  minimap.draw([...ais.map((a) => a.kart), ...players.map((p) => p.kart)]);
+  minimap.draw([...ais.map((a) => a.kart), ...(ghost ? [ghost] : []), ...players.map((p) => p.kart)]);
 }
 
-const ITEM_IDS = Object.keys(ITEMS);
+const ITEM_IDS = Object.keys(ITEMS), VENN_ITEMS = ['flatwhite', 'storm']; // med en venn: bare det som hjelper en selv
 function updateItemHud(k, e) {
   let icon = '', name = '', uses = '';
-  if (k.roll > 0) { icon = ITEMS[ITEM_IDS[Math.floor(performance.now() / 80) % ITEM_IDS.length]].ikon; name = '…'; }
+  const ids = vennLop ? VENN_ITEMS : ITEM_IDS;
+  if (k.roll > 0) { icon = ITEMS[ids[Math.floor(performance.now() / 80) % ids.length]].ikon; name = '…'; }
   else if (k.eat > 0 || k.fx.glow > 0) { icon = NATTVERD.ikon; name = k.eat > 0 ? 'Nattverd' : 'Du gløder ✨'; }
   else if (k.item) {
     const it = ITEMS[k.item.id]; icon = it.ikon; name = it.navn.replace(' ×3', '');
@@ -613,8 +648,8 @@ function physicsStep() {
     const best = Math.max(...players.map((p) => race.progress(p.kart)));
     for (const { kart, ai } of ais) { ai.think(STEP, race.progress(kart) - best); kart.update(STEP, ai.read(), track, T); }
   }
-  collideKarts();
-  places.step(STEP, karts);
+  if (!vennLop) collideKarts(); // en venn kan man kjøre rett gjennom
+  places.step(STEP, items.own);
   if (race.state === 'racing') items.update(STEP, inputs);
   race.update(STEP);
   driveHelp();
@@ -644,7 +679,7 @@ let acc = 0, last = performance.now();
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   pollPads();
-  if (mode === 'race' && paused) {
+  if (mode === 'race' && paused && !vennLop) {
     // pause: alt står stille, bare bildet tegnes
   } else if (mode === 'race') {
     acc += dt;
@@ -657,9 +692,10 @@ function frame(now) {
       // koffeinsjokk: skjermen rister
       if (p.kart.fx.caffeine > 0) { const c = p.cam.camera, a = 0.035; c.rotateZ((Math.random() - 0.5) * a); c.rotateX((Math.random() - 0.5) * a * 0.6); }
     }
+    if (vennLop) { venn.frame(dt, race, players[0].kart, ghost, track, T); $('venn-info').textContent = race.state === 'finished' ? '' : venn.info || ''; }
     items.animate(dt);
     places.update(dt, karts, race, true);
-    secrets.check(karts); secrets.animate(dt); cows.animate(dt);
+    secrets.check(items.own); secrets.animate(dt); cows.animate(dt);
     ceremony.update(dt, innerWidth / innerHeight);
     updateHud();
     hudTimer -= dt; sendHud(false);
@@ -677,7 +713,8 @@ function frame(now) {
 function setPaused(on) {
   if (on === paused) return;
   paused = on;
-  if (on) { pauseMusic = !!music; music?.stop(); music = null; }
+  if (vennLop) { /* mot en venn går løpet videre, bare menyen vises */ }
+  else if (on) { pauseMusic = !!music; music?.stop(); music = null; }
   else if (pauseMusic && mode === 'race' && race?.state !== 'finished') { music = backgroundMusic(0.18); pauseMusic = false; }
   touchCtl?.setPaused(on);
   $('pause-pc').classList.toggle('hidden', !on);
@@ -704,8 +741,8 @@ else {
 
 $('loading').classList.add('done');
 toLobby();
-if (tutorial.firstTime) tutorial.show();
+if (tutorial.firstTime && !venn.active) tutorial.show();
 requestAnimationFrame(frame);
 
 // for testing fra konsollen
-window.__game = { renderer, physicsStep, get players() { return players; }, get locals() { return locals; }, lobby, track, T, scene, world, get race() { return race; }, get karts() { return karts; }, get ais() { return ais; }, results, gameSettings, items, places, signs, secrets, fences, cows, tutorial, ceremony, host, fastForward: (sec) => { for (let i = 0; i < sec / STEP && race.state !== 'finished'; i++) physicsStep(); }, startRace, toLobby, get mode() { return mode; } };
+window.__game = { renderer, physicsStep, get players() { return players; }, get locals() { return locals; }, lobby, track, T, scene, world, get race() { return race; }, get karts() { return karts; }, get ais() { return ais; }, results, venn, get ghost() { return ghost; }, gameSettings, items, places, signs, secrets, fences, cows, tutorial, ceremony, host, fastForward: (sec) => { for (let i = 0; i < sec / STEP && race.state !== 'finished'; i++) physicsStep(); }, startRace, toLobby, get mode() { return mode; } };
